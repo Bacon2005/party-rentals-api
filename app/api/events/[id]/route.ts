@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, eq, or, sql } from "drizzle-orm";
+import { and, eq, gt, ne, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   event,
@@ -86,7 +86,7 @@ export async function GET(req: Request, ctx: Ctx) {
   });
 }
 
-// PATCH /api/events/:id -> host only, partial update
+// PATCH /api/events/:id -> host only, while the event is upcoming
 export async function PATCH(req: Request, ctx: Ctx) {
   const gate = await requireApiTier(req, "verified_host");
   if (gate.response) return gate.response;
@@ -100,7 +100,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
   );
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Invalid input", details: parsed.error.flatten() },
+      { error: "Invalid input", details: parsed.error.flatten().fieldErrors },
       { status: 400 },
     );
   }
@@ -109,13 +109,17 @@ export async function PATCH(req: Request, ctx: Ctx) {
   if (Object.values(d).every((v) => v === undefined)) {
     return NextResponse.json({ error: "No fields to update" }, { status: 400 });
   }
+  const location = d.location?.trim();
+  if (location === "") {
+    return NextResponse.json({ error: "Enter the event location." }, { status: 400 });
+  }
   // Drizzle skips keys that are undefined, so only sent fields are updated.
   const [row] = await db
     .update(event)
     .set({
       eventName: d.name,
       description: d.description,
-      location: d.location,
+      location,
       capacity: d.capacity,
       startTime: d.startTime ? new Date(d.startTime) : undefined,
       endTime: d.endTime ? new Date(d.endTime) : undefined,
@@ -124,10 +128,27 @@ export async function PATCH(req: Request, ctx: Ctx) {
       paymentQrUrl: d.paymentQrUrl,
       eventImage: d.eventImageUrl,
     })
-    .where(and(eq(event.eventId, id), eq(event.hostId, user.id)))
+    .where(
+      and(
+        eq(event.eventId, id),
+        eq(event.hostId, user.id),
+        ne(event.status, "cancelled"),
+        gt(event.startTime, sql<Date>`clock_timestamp()`),
+      ),
+    )
     .returning();
 
-  return row ? NextResponse.json(toEventDto(row)) : notFound();
+  if (row) return NextResponse.json(toEventDto(row));
+
+  const [ownedEvent] = await db
+    .select({ id: event.eventId })
+    .from(event)
+    .where(and(eq(event.eventId, id), eq(event.hostId, user.id)));
+  if (!ownedEvent) return notFound();
+  return NextResponse.json(
+    { error: "Only upcoming events can be edited." },
+    { status: 409 },
+  );
 }
 
 // DELETE /api/events/:id -> host only
