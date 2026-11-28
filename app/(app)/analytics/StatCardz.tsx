@@ -27,7 +27,7 @@ export default function StatCard({ icon, label, value, change }: Props) {
           }`}
         >
           {change === null
-            ? "No previous data"
+            ? "All time"
             : `${change >= 0 ? "↑" : "↓"} ${Math.abs(change)}%`}
           {change !== null && (
             <span className="font-normal text-slate-500"> vs. previous period</span>

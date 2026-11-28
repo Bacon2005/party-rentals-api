@@ -29,7 +29,13 @@ export default function RevenueChart({
             tickFormatter={(v) => `₱${Number(v).toLocaleString()}`}
           />
           <Tooltip formatter={(v) => `₱${Number(v).toLocaleString()}`} />
-          <Bar dataKey="revenue" name="Revenue" fill="#c4a5fa" radius={[3, 3, 0, 0]} />
+          <Bar
+            dataKey="revenue"
+            name="Revenue"
+            fill="#c4a5fa"
+            maxBarSize={40}
+            radius={[3, 3, 0, 0]}
+          />
         </BarChart>
       </ResponsiveContainer>
     </div>

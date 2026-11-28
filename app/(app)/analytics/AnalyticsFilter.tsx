@@ -21,6 +21,9 @@ export default function AnalyticsFilters({ filters, options }: Props) {
 
   function set(key: string, value: string) {
     const params = new URLSearchParams(searchParams.toString());
+    params.delete("group");
+    params.delete("from");
+    params.delete("to");
     if (value) params.set(key, value);
     else params.delete(key);
     startTransition(() => {
@@ -28,25 +31,71 @@ export default function AnalyticsFilters({ filters, options }: Props) {
     });
   }
 
+  function setEvent(eventId: string, checked: boolean) {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("event");
+    params.delete("from");
+    params.delete("to");
+    params.delete("group");
+
+    const selected = new Set(filters.eventIds);
+    if (checked) selected.add(eventId);
+    else selected.delete(eventId);
+    selected.forEach((id) => params.append("event", id));
+    startTransition(() => {
+      router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    });
+  }
+
+  function selectAllEvents() {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("event");
+    params.delete("from");
+    params.delete("to");
+    params.delete("group");
+    startTransition(() => {
+      router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    });
+  }
+
   return (
     <div
-      className={`grid gap-4 rounded-xl bg-cards border border-border-color p-5 sm:grid-cols-2 lg:grid-cols-5 ${
+      className={`grid gap-4 rounded-xl bg-cards border border-border-color p-5 sm:grid-cols-2 lg:grid-cols-2 ${
         isPending ? "opacity-60" : ""
       }`}
     >
       <div>
-        <label className={label} htmlFor="f-event">Event</label>
-        <select
-          id="f-event"
-          className={control}
-          value={filters.eventId ?? ""}
-          onChange={(e) => set("event", e.target.value)}
-        >
-          <option value="">All Events</option>
-          {options.events.map((e) => (
-            <option key={e.id} value={e.id}>{e.name}</option>
-          ))}
-        </select>
+        <span className={label}>Events</span>
+        <details className="relative mt-1">
+          <summary className={`${control} flex cursor-pointer list-none items-center justify-between`}>
+            <span className="truncate">
+              {filters.eventIds.length === 0
+                ? "All events"
+                : `${filters.eventIds.length} event${filters.eventIds.length === 1 ? "" : "s"} selected`}
+            </span>
+            <span aria-hidden="true">▾</span>
+          </summary>
+          <div className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-lg border border-slate-200 bg-white p-2 shadow-lg dark:border-slate-700">
+            <button
+              type="button"
+              className={`w-full rounded px-2 py-2 text-left text-sm hover:bg-slate-100 ${filters.eventIds.length === 0 ? "font-semibold" : ""}`}
+              onClick={selectAllEvents}
+            >
+              All events
+            </button>
+            <div className="my-1 border-t border-slate-200" />
+            {options.events.map((event) => (
+              <label key={event.id} className="flex cursor-pointer items-center gap-2 rounded px-2 py-2 text-sm hover:bg-slate-100">
+                <input
+                  type="checkbox"
+                  checked={filters.eventIds.includes(event.id)}
+                  onChange={(e) => setEvent(event.id, e.target.checked)}
+                />
+                <span className="truncate">{event.name}</span>
+              </label>
+            ))}
+          </div>
+        </details>
       </div>
 
       <div>
@@ -64,43 +113,6 @@ export default function AnalyticsFilters({ filters, options }: Props) {
         </select>
       </div>
 
-      <div>
-        <label className={label} htmlFor="f-from">From</label>
-        <input
-          id="f-from"
-          type="date"
-          className={control}
-          value={filters.from}
-          max={filters.to}
-          onChange={(e) => e.target.value && set("from", e.target.value)}
-        />
-      </div>
-
-      <div>
-        <label className={label} htmlFor="f-to">To</label>
-        <input
-          id="f-to"
-          type="date"
-          className={control}
-          value={filters.to}
-          min={filters.from}
-          onChange={(e) => e.target.value && set("to", e.target.value)}
-        />
-      </div>
-
-      <div>
-        <label className={label} htmlFor="f-group">Revenue by</label>
-        <select
-          id="f-group"
-          className={control}
-          value={filters.group}
-          onChange={(e) => set("group", e.target.value)}
-        >
-          <option value="day">Daily</option>
-          <option value="week">Weekly</option>
-          <option value="month">Monthly</option>
-        </select>
-      </div>
     </div>
   );
 }
