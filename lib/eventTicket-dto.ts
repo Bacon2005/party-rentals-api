@@ -23,6 +23,10 @@ export const createEventTicketSchema = z
 // Keeps the TypeScript request type aligned with the runtime validation schema.
 export type CreateEventTicketDto = z.infer<typeof createEventTicketSchema>;
 
+export const extendTicketDeadlineSchema = z.object({
+  salesEnd: z.iso.date(),
+});
+
 // Defines the stable ticket response shape, independent of database column types.
 export interface EventTicketDto {
   ticketId: string;
