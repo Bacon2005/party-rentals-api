@@ -1,4 +1,4 @@
-import { and, count, eq, inArray, not, or, sql } from "drizzle-orm";
+import { and, eq, inArray, not, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
@@ -11,6 +11,7 @@ import {
   reservationItem,
 } from "@/db/schema";
 import { getProfile, requireApiTier } from "@/lib/auth";
+import { canReserveSeats, tableSeatCount } from "@/lib/event-capacity";
 import {
   effectiveReservationStatus,
   tableHoldExpired,
@@ -104,7 +105,13 @@ export async function GET(req: Request) {
 async function reserveTable(tableId: string, attendeeId: string) {
   return db.transaction(async (tx) => {
     const [table] = await tx
-      .select({ price: eventTable.tablePrice, status: eventTable.status })
+      .select({
+        price: eventTable.tablePrice,
+        status: eventTable.status,
+        seats: tableSeatCount,
+        eventId: event.eventId,
+        eventCapacity: event.capacity,
+      })
       .from(eventTable)
       .innerJoin(event, eq(event.eventId, eventTable.eventId))
       .where(and(eq(eventTable.tableId, tableId), eq(event.status, "published")))
@@ -155,6 +162,10 @@ async function reserveTable(tableId: string, attendeeId: string) {
 
     if (active || table.status !== "Available") {
       return { status: 409, body: { error: "This table is already reserved" } };
+    }
+
+    if (!(await canReserveSeats(tx, table.eventId, table.eventCapacity, table.seats))) {
+      return { status: 409, body: { error: "There aren't enough spots left for this table." } };
     }
 
     const [created] = await tx
@@ -237,28 +248,8 @@ export async function POST(req: Request) {
       };
     }
 
-    if (lockedEvent.capacity !== null) {
-      const [{ count: eventTicketCount }] = await tx
-        .select({ count: count() })
-        .from(reservationItem)
-        .innerJoin(
-          reservation,
-          eq(reservation.reservationId, reservationItem.reservationId),
-        )
-        .innerJoin(
-          eventTicket,
-          eq(eventTicket.ticketId, reservationItem.ticketId),
-        )
-        .where(
-          and(
-            eq(eventTicket.eventId, row.parentEvent.eventId),
-            inArray(reservation.status, ["Pending", "Confirmed"]),
-          ),
-        );
-
-      if (eventTicketCount >= lockedEvent.capacity) {
-        return { status: 409, body: { error: "This event is at capacity" } };
-      }
+    if (!(await canReserveSeats(tx, row.parentEvent.eventId, lockedEvent.capacity, 1))) {
+      return { status: 409, body: { error: "This event is at capacity" } };
     }
 
     const today = new Date().toISOString().slice(0, 10);
