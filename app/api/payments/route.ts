@@ -168,13 +168,14 @@ export async function POST(req: Request) {
     if (owned.itemType !== "table") return await insertProof(db);
 
     return await db.transaction(async (tx) => {
-      // Serialize payment with anyone trying to claim the table at expiry.
+      // A proof can extend the table hold, so serialize it with bookings for the event.
       if (owned.tableId) {
         await tx
           .select({ id: eventTable.tableId })
           .from(eventTable)
+          .innerJoin(event, eq(event.eventId, eventTable.eventId))
           .where(eq(eventTable.tableId, owned.tableId))
-          .for("update");
+          .for("update", { of: [eventTable, event] });
       }
 
       const [booking] = await tx

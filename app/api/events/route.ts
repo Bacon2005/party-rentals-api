@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { event } from "@/db/schema";
 import { getProfile, requireApiTier } from "@/lib/auth";
 import { createEventSchema, toEventDto } from "@/lib/event-dto";
+import { reservedEventSeats } from "@/lib/event-capacity";
 
 // GET /api/events lists upcoming published events. The mine scope includes all hosted events.
 export async function GET(req: Request) {
@@ -11,19 +12,36 @@ export async function GET(req: Request) {
   if (!user)
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const scope = new URL(req.url).searchParams.get("scope"); // "mine" | null
-
-  const where =
-    scope === "mine"
-      ? eq(event.hostId, user.id) // everything I host, any status
-      : and(eq(event.status, "published"), gt(event.startTime, new Date()));
+  const scope = new URL(req.url).searchParams.get("scope");
+  if (scope === "mine") {
+    const rows = await db
+      .select()
+      .from(event)
+      .where(eq(event.hostId, user.id))
+      .orderBy(asc(event.startTime));
+    return NextResponse.json(rows.map(toEventDto));
+  }
 
   const rows = await db
-    .select()
+    .select({
+      event,
+      reserved: reservedEventSeats(db, event.eventId),
+    })
     .from(event)
-    .where(where)
+    .where(and(eq(event.status, "published"), gt(event.startTime, new Date())))
     .orderBy(asc(event.startTime));
-  return NextResponse.json(rows.map(toEventDto));
+
+  return NextResponse.json(
+    rows.map(({ event: row, reserved }) => ({
+      ...toEventDto(row),
+      // Keep the field used by existing mobile clients while counting all reserved seats.
+      ticketAvailability:
+        row.capacity === null || reserved === null
+          ? null
+          : { capacity: row.capacity, reserved },
+    })),
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
 }
 
 // POST /api/events  -> create an event hosted by the caller
