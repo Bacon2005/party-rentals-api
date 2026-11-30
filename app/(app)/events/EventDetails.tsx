@@ -1,9 +1,18 @@
 // EventDetails.tsx
 
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import EditEventModal from "./EditEventModal";
-import { CalendarDays, Clock, MapPin, SquarePen, X } from "lucide-react";
+import {
+  CalendarDays,
+  Clock,
+  Download,
+  MapPin,
+  SquarePen,
+  Users,
+  X,
+} from "lucide-react";
 import type { Event } from "./types";
 import { EventStatusBadge } from "./Badges";
 import EventThumb from "./EventThumb";
@@ -21,6 +30,7 @@ export default function EventDetails({ event, onClose }: Props) {
       <div className="flex items-start justify-between">
         <h2 className="text-xl font-bold text-slate-900">Event Details</h2>
         <button
+          type="button"
           onClick={onClose}
           aria-label="Close"
           className="text-violet-600 hover:text-violet-800"
@@ -77,6 +87,24 @@ export default function EventDetails({ event, onClose }: Props) {
       <h4 className="mt-5 text-sm font-semibold text-slate-900">
         Event Actions
       </h4>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        <Link
+          href={`/events/${event.id}/guests`}
+          prefetch={false}
+          className="flex items-center justify-center gap-2 rounded-lg border border-violet-200 px-2 py-2.5 text-xs font-medium text-violet-700 hover:bg-violet-50"
+        >
+          <Users className="h-4 w-4" aria-hidden="true" />
+          Guest list
+        </Link>
+        <a
+          href={`/api/events/${event.id}/guests?format=xlsx`}
+          download
+          className="flex items-center justify-center gap-2 rounded-lg border border-violet-200 px-2 py-2.5 text-xs font-medium text-violet-700 hover:bg-violet-50"
+        >
+          <Download className="h-4 w-4" aria-hidden="true" />
+          Download csv
+        </a>
+      </div>
       <button
         type="button"
         onClick={() => setEditing(true)}

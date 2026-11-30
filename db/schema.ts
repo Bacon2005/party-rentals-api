@@ -249,6 +249,13 @@ export const tableReservationGuests = pgTable("table_reservation_guests", {
   names: text("names").array().notNull(),
 }).enableRLS();
 
+export const ticketAttendance = pgTable("ticket_attendance", {
+  reservationItemId: uuid("reservation_item_id")
+    .primaryKey()
+    .references(() => reservationItem.reservationItemId, { onDelete: "cascade" }),
+  arrived: boolean("arrived").notNull(),
+}).enableRLS();
+
 // ---------------------------------------------------------------------
 // PAYMENT PROOF
 // ---------------------------------------------------------------------

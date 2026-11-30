@@ -352,3 +352,51 @@ test("dashboard cards render actual guest totals and confirmed revenue with cent
   assert.ok(recent.includes("₱0.00"));
   assert.ok(!recent.includes("888,888"));
 });
+
+test("the guest workbook merges the event title and adds dropdowns only to ticket rows", async () => {
+  const { Workbook } = require("exceljs");
+  const eventId = "2d44c5b4-ee25-4cb1-90ad-418392eacf56";
+  const name = "Night Market & Friends";
+  const { GET } = loadTs("app/api/events/[id]/guests/route.ts", {
+    "@/lib/auth": { getProfile: async () => ({ id: "host-a" }) },
+    "@/lib/event-guests": {
+      getEventGuests: async (hostId, id) => {
+        assert.equal(hostId, "host-a");
+        assert.equal(id, eventId);
+        return { name, guests: [
+          { buyer: "=1+1", email: "ticket@example.test", ticketName: "Balcony", tableLabel: null, tableGuests: null, arrived: true },
+          { buyer: "Table buyer", email: "table@example.test", ticketName: null, tableLabel: "Table 4", tableGuests: ['Lee, Ren', 'Ren "RJ"'], arrived: false },
+          { buyer: "Other ticket", email: "other@example.test", ticketName: "General", tableLabel: null, tableGuests: null, arrived: false },
+        ] };
+      },
+    },
+  });
+  const response = await GET(
+    new Request(`http://localhost/api/events/${eventId}/guests?format=xlsx`),
+    { params: Promise.resolve({ id: eventId }) },
+  );
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Content-Type"), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  assert.equal(response.headers.get("Content-Disposition"), 'attachment; filename="night-market-friends-guests.xlsx"');
+  assert.equal(response.headers.get("Cache-Control"), "private, no-store");
+
+  const workbook = new Workbook();
+  await workbook.xlsx.load(await response.arrayBuffer());
+  const sheet = workbook.getWorksheet("Guest list");
+  assert.equal(sheet.getCell("A1").value, name);
+  assert.equal(sheet.getCell("F1").master.address, "A1");
+  assert.equal(sheet.getCell("A1").alignment.wrapText, true);
+  assert.ok(sheet.getCell("A1").font.size > sheet.getCell("A2").font.size);
+  assert.equal(sheet.getCell("A2").value, "Booked by");
+  assert.equal(sheet.getCell("A3").value, "=1+1");
+  assert.equal(sheet.getCell("E3").value, null);
+  assert.equal(sheet.getCell("E4").value, 'Lee, Ren\nRen "RJ"');
+  assert.equal(sheet.getCell("F3").value, "Arrived");
+  assert.equal(sheet.getCell("F4").value, null);
+  assert.equal(sheet.getCell("F5").value, "Not arrived");
+  for (const cell of ["F3", "F5"]) {
+    assert.equal(sheet.getCell(cell).dataValidation.type, "list");
+    assert.deepEqual(sheet.getCell(cell).dataValidation.formulae, ['"Arrived,Not arrived"']);
+  }
+  assert.equal(sheet.getCell("F4").dataValidation, undefined);
+});
