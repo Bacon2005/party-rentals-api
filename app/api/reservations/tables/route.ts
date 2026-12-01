@@ -18,11 +18,22 @@ import {
 } from "@/lib/table-holds";
 
 const itemIdSchema = z.string().uuid();
+const guestNamesSchema = z.array(z.string().trim().min(1).max(120));
 const addGuestsSchema = z.object({
   reservationItemId: itemIdSchema,
   savedCount: z.number().int().nonnegative(),
-  names: z.array(z.string().trim().min(1).max(120)).min(1).max(255),
+  names: guestNamesSchema.min(1).max(255),
 });
+const replaceGuestsSchema = z.object({
+  reservationItemId: itemIdSchema,
+  expectedNames: z.array(z.string()),
+  names: guestNamesSchema,
+});
+
+function sameGuestNames(current: string[], expected: string[]) {
+  return current.length === expected.length &&
+    current.every((name, index) => name === expected[index]);
+}
 
 export async function GET(req: Request) {
   const user = await getProfile(req);
@@ -130,10 +141,21 @@ export async function DELETE(req: Request) {
 }
 
 export async function PATCH(req: Request) {
+  return saveGuestNames(req, addGuestsSchema);
+}
+
+export async function PUT(req: Request) {
+  return saveGuestNames(req, replaceGuestsSchema);
+}
+
+async function saveGuestNames(
+  req: Request,
+  schema: typeof addGuestsSchema | typeof replaceGuestsSchema,
+) {
   const user = await getProfile(req);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const parsed = addGuestsSchema.safeParse(await req.json().catch(() => null));
+  const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Enter guest names between 1 and 120 characters." },
@@ -141,16 +163,20 @@ export async function PATCH(req: Request) {
     );
   }
 
-  const { reservationItemId, names, savedCount } = parsed.data;
+  const update = parsed.data;
+  const { reservationItemId, names } = update;
+  const replacing = "expectedNames" in update;
   const result = await db.transaction(async (tx) => {
     const [row] = await tx
       .select({
         status: reservation.status,
         capacity: eventTable.capacity,
+        eventEndTime: event.endTime,
       })
       .from(reservationItem)
       .innerJoin(reservation, eq(reservation.reservationId, reservationItem.reservationId))
       .innerJoin(eventTable, eq(eventTable.tableId, reservationItem.tableId))
+      .innerJoin(event, eq(event.eventId, eventTable.eventId))
       .where(and(
         eq(reservationItem.reservationItemId, reservationItemId),
         eq(reservation.attendeeId, user.id),
@@ -162,6 +188,9 @@ export async function PATCH(req: Request) {
     if (row.status !== "Confirmed") {
       return { status: 409, body: { error: "Guest names can be saved once the reservation is approved." } };
     }
+    if (replacing && row.eventEndTime.getTime() <= Date.now()) {
+      return { status: 409, body: { error: "The event has ended. Guest names can only be changed before it ends." } };
+    }
 
     const [guestList] = await tx
       .select({ names: tableReservationGuests.names })
@@ -169,15 +198,28 @@ export async function PATCH(req: Request) {
       .where(eq(tableReservationGuests.reservationItemId, reservationItemId));
     const savedNames = guestList?.names ?? [];
 
-    if (savedNames.length !== savedCount) {
+    const matches = replacing
+      ? sameGuestNames(savedNames, update.expectedNames)
+      : savedNames.length === update.savedCount;
+    if (!matches) {
       // If a save succeeded before its response was lost, a retry can return it.
-      if (names.every((name, index) => savedNames[savedCount + index] === name)) {
+      const alreadySaved = replacing
+        ? sameGuestNames(savedNames, names)
+        : names.every((name, index) => savedNames[update.savedCount + index] === name);
+      if (alreadySaved) {
         return { status: 200, body: { data: savedNames } };
       }
-      return { status: 409, body: { error: "The guest list changed. Refresh your reservations and try again." } };
+      return {
+        status: 409,
+        body: {
+          error: replacing
+            ? "The guest list changed. Cancel editing, refresh your reservations, and reopen the guest list."
+            : "The guest list changed. Refresh your reservations and try again.",
+        },
+      };
     }
 
-    const guestNames = [...savedNames, ...names];
+    const guestNames = replacing ? names : [...savedNames, ...names];
     if (row.capacity !== null && guestNames.length > row.capacity) {
       return { status: 409, body: { error: "The guest list exceeds the table capacity." } };
     }
