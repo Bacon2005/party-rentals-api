@@ -1,10 +1,10 @@
-import { NextRequest, NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
+import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/db"; // adjust to your drizzle client path
-import { event, eventTable, eventTicket } from "@/db/schema"; // adjust path
-import { createEventTableSchema, toEventTableDto } from "@/lib/eventTable-dto"; // adjust path
-import { createEventTicketSchema } from "@/lib/eventTicket-dto";
+import { db } from "@/db";
+import { event, eventTable } from "@/db/schema";
+import { requireApiTier } from "@/lib/auth";
+import { createEventTableSchema, toEventTableDto } from "@/lib/eventTable-dto";
 
 const uuidSchema = z.string().uuid();
 
@@ -58,10 +58,12 @@ export async function GET(req: NextRequest) {
 }
 
 // POST /api/table
-// body: { eventId, label, tablePrice, status?, capacity? }
+// body: { eventId, label, tablePrice, status, capacity }
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const gate = await requireApiTier(req, "verified_host");
+    if (gate.response) return gate.response;
+    const body = await req.json().catch(() => null);
     const parsed = createEventTableSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -76,28 +78,36 @@ export async function POST(req: NextRequest) {
 
     const { eventId, label, tablePrice, status, capacity } = parsed.data;
 
-    // Make sure the event exists (otherwise the foreign key would throw)
-    const [parentEvent] = await db
-      .select({ eventId: event.eventId })
-      .from(event)
-      .where(eq(event.eventId, eventId));
+    return await db.transaction(async (tx) => {
+      const [parentEvent] = await tx
+        .select({ startTime: event.startTime, status: event.status })
+        .from(event)
+        .where(and(eq(event.eventId, eventId), eq(event.hostId, gate.user.id)))
+        .for("update");
 
-    if (!parentEvent) {
-      return NextResponse.json({ error: "Event not found" }, { status: 404 });
-    }
+      if (!parentEvent) {
+        return NextResponse.json({ error: "Event not found" }, { status: 404 });
+      }
+      if (parentEvent.status === "cancelled" || parentEvent.startTime.getTime() <= Date.now()) {
+        return NextResponse.json(
+          { error: "Tables can only be added to upcoming events." },
+          { status: 409 },
+        );
+      }
 
-    const [created] = await db
-      .insert(eventTable)
-      .values({
-        eventId,
-        label,
-        tablePrice: tablePrice.toFixed(2), // numeric columns take strings
-        status: status ?? null,
-        capacity: capacity ?? null,
-      })
-      .returning();
+      const [created] = await tx
+        .insert(eventTable)
+        .values({
+          eventId,
+          label,
+          tablePrice: tablePrice.toFixed(2),
+          status,
+          capacity,
+        })
+        .returning();
 
-    return NextResponse.json(toEventTableDto(created), { status: 201 });
+      return NextResponse.json(toEventTableDto(created), { status: 201 });
+    });
   } catch (error) {
     console.error("POST /api/table failed:", error);
     return NextResponse.json(
