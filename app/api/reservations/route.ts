@@ -1,4 +1,4 @@
-import { and, eq, inArray, not, or, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, not, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
@@ -28,6 +28,11 @@ const createReservationSchema = z.union([
   z.object({ ticketId: z.string().uuid(), tableId: z.never().optional() }),
   z.object({ tableId: z.string().uuid(), ticketId: z.never().optional() }),
 ]);
+
+const eventEnded = {
+  status: 409,
+  body: { code: "EVENT_ENDED", error: "This event has ended. Ticket sales are closed." },
+};
 
 // GET /api/reservations?eventId=<uuid>&reservationId=<uuid> (both optional)
 export async function GET(req: Request) {
@@ -236,7 +241,11 @@ export async function POST(req: Request) {
     }
 
     const [lockedEvent] = await tx
-      .select({ capacity: event.capacity, status: event.status })
+      .select({
+        capacity: event.capacity,
+        status: event.status,
+        ended: sql<boolean>`${event.endTime} <= statement_timestamp()`,
+      })
       .from(event)
       .where(eq(event.eventId, row.parentEvent.eventId))
       .for("update");
@@ -247,6 +256,7 @@ export async function POST(req: Request) {
         body: { error: "Published ticket not found" },
       };
     }
+    if (lockedEvent.ended) return eventEnded;
 
     if (!(await canReserveSeats(tx, row.parentEvent.eventId, lockedEvent.capacity, 1))) {
       return { status: 409, body: { error: "This event is at capacity" } };
@@ -261,13 +271,23 @@ export async function POST(req: Request) {
     }
 
     const paymentRequired = Number(row.ticket.ticketPrice) > 0;
+    const reservedAt = sql<Date>`statement_timestamp()`;
+    // Check the end time in the write itself in case the event ended during the transaction.
     const [createdReservation] = await tx
       .insert(reservation)
-      .values({
-        attendeeId: user.id,
-        status: paymentRequired ? "Pending" : "Confirmed",
-      })
+      .select(
+        tx
+          .select({
+            reservationId: sql<string>`gen_random_uuid()`.as("reservation_id"),
+            attendeeId: sql<string>`${user.id}::uuid`.as("attendee_id"),
+            status: sql<string>`${paymentRequired ? "Pending" : "Confirmed"}::text`.as("status"),
+            reservedAt: reservedAt.as("reserved_at"),
+          })
+          .from(event)
+          .where(and(eq(event.eventId, row.parentEvent.eventId), gt(event.endTime, reservedAt))),
+      )
       .returning({ reservationId: reservation.reservationId });
+    if (!createdReservation) return eventEnded;
 
     const [createdItem] = await tx
       .insert(reservationItem)
