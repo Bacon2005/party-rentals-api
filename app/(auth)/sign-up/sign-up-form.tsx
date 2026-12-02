@@ -164,11 +164,8 @@ export function SignUpForm() {
   );
 }
 
-/** Right-hand photo panel for the sign-up page (hidden below lg). */
 export function SignUpHero() {
   return (
-    <aside className="relative hidden w-1/2 shrink-0 overflow-hidden rounded-l-[2.5rem] lg:block">
-      <Image src={SIGNUP_IMAGE} alt="" fill priority className="object-cover" />
-    </aside>
+    <Image src={SIGNUP_IMAGE} alt="" fill priority sizes="50vw" className="object-cover" />
   );
 }

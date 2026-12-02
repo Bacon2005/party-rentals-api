@@ -4,7 +4,6 @@ import Link from "next/link";
 import { Lock, Mail, Ticket } from "lucide-react";
 import { useActionState } from "react";
 import { authenticate } from "./actions";
-import PARTYLINK_LOGO from "@/components/assets/images/Name.png";
 import LOGIN_IMG from "@/components/assets/images/login_image.png";
 
 export function LoginForm() {
@@ -103,8 +102,8 @@ export function LoginForm() {
 
 export function LoginHero() {
   return (
-    <aside className="relative hidden w-1/2 shrink-0 overflow-hidden rounded-r-[2.5rem] bg-gradient-to-br from-[#1a0b3d] via-[#4b1fa8] to-[#0b0420] lg:flex lg:flex-col lg:justify-end lg:p-10">
-      <Image src={LOGIN_IMG} alt="" fill priority className="object-cover" />
+    <div className="absolute inset-0 flex flex-col justify-end bg-linear-to-br from-[#1a0b3d] via-[#4b1fa8] to-[#0b0420] p-10">
+      <Image src={LOGIN_IMG} alt="" fill priority sizes="50vw" className="object-cover" />
 
       <div className="absolute left-10 top-16 w-72 rotate-[-8deg] rounded-2xl bg-white p-5 shadow-xl">
         <p className="text-sm font-medium text-neutral-500">Ticket Booked</p>
@@ -146,6 +145,6 @@ export function LoginHero() {
         </h2>
         <p className="mt-3 font-semibold">Get ready to party and link up</p>
       </div>
-    </aside>
+    </div>
   );
 }
