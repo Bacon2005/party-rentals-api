@@ -42,7 +42,7 @@ function PasswordField({
           placeholder={placeholder}
           autoComplete={autoComplete}
           aria-invalid={!!error}
-          className={`${inputClass} bg-cards text-dashboard-text pr-10`}
+          className={`${inputClass} pr-10`}
         />
         <button
           type="button"
@@ -53,7 +53,7 @@ function PasswordField({
               : `Show ${label.toLowerCase()}`
           }
           aria-pressed={visible}
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-dashboard-text hover:text-black focus-visible:outline-2 focus-visible:outline-form-button"
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-dashboard-text hover:text-dashboard focus-visible:outline-2 focus-visible:outline-form-button"
         >
           {visible ? (
             <EyeOff className="h-4 w-4" aria-hidden />
@@ -122,7 +122,7 @@ export default function ChangePasswordForm() {
             <p
               role="status"
               aria-live="polite"
-              className={`text-sm ${state.ok ? "text-green-600" : "text-red-600"}`}
+              className={`text-sm ${state.ok ? "text-green-600 dark:text-green-300" : "text-red-600 dark:text-red-300"}`}
             >
               {state.message}
             </p>

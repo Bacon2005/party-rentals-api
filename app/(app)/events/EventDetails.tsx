@@ -6,7 +6,6 @@ import { useState } from "react";
 import EditEventModal from "./EditEventModal";
 import {
   CalendarDays,
-  Clock,
   Download,
   MapPin,
   SquarePen,
@@ -16,7 +15,7 @@ import {
 import type { Event } from "./types";
 import { EventStatusBadge } from "./Badges";
 import EventThumb from "./EventThumb";
-import { formatDate, formatTimeRange } from "./format";
+import { EventSchedule } from "./EventSchedule";
 
 interface Props {
   event: Event;
@@ -33,7 +32,7 @@ export default function EventDetails({ event, onClose }: Props) {
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="text-violet-600 hover:text-violet-800"
+          className="text-violet-600 dark:text-violet-300 hover:text-violet-800 dark:hover:text-violet-200"
         >
           <X className="h-5 w-5" />
         </button>
@@ -55,13 +54,9 @@ export default function EventDetails({ event, onClose }: Props) {
       </div>
 
       <ul className="mt-4 space-y-2 text-sm text-slate-600">
-        <li className="flex items-center gap-2.5">
-          <CalendarDays className="h-4 w-4" />
-          {formatDate(event.startTime)}
-        </li>
-        <li className="flex items-center gap-2.5">
-          <Clock className="h-4 w-4" />
-          {formatTimeRange(event.startTime, event.endTime)}
+        <li className="flex items-start gap-2.5">
+          <CalendarDays aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <EventSchedule start={event.startTime} end={event.endTime} />
         </li>
         <li className="flex items-center gap-2.5">
           <MapPin className="h-4 w-4" />
@@ -91,7 +86,7 @@ export default function EventDetails({ event, onClose }: Props) {
         <Link
           href={`/events/${event.id}/guests`}
           prefetch={false}
-          className="flex items-center justify-center gap-2 rounded-lg border border-violet-200 px-2 py-2.5 text-xs font-medium text-violet-700 hover:bg-violet-50"
+          className="flex items-center justify-center gap-2 rounded-lg border border-violet-200 dark:border-violet-800 px-2 py-2.5 text-xs font-medium text-violet-700 dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-950"
         >
           <Users className="h-4 w-4" aria-hidden="true" />
           Guest list
@@ -99,7 +94,7 @@ export default function EventDetails({ event, onClose }: Props) {
         <a
           href={`/api/events/${event.id}/guests?format=xlsx`}
           download
-          className="flex items-center justify-center gap-2 rounded-lg border border-violet-200 px-2 py-2.5 text-xs font-medium text-violet-700 hover:bg-violet-50"
+          className="flex items-center justify-center gap-2 rounded-lg border border-violet-200 dark:border-violet-800 px-2 py-2.5 text-xs font-medium text-violet-700 dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-950"
         >
           <Download className="h-4 w-4" aria-hidden="true" />
           Download csv

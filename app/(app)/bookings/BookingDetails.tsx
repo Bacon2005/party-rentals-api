@@ -77,7 +77,7 @@ export default function BookingDetails({
           <button
             onClick={onClose}
             aria-label="Close details"
-            className="text-violet-600"
+            className="text-violet-600 dark:text-violet-300"
           >
             <X size={18} />
           </button>
@@ -172,14 +172,14 @@ export default function BookingDetails({
           <button
             onClick={() => onSendConfirmation?.(b)}
             disabled={locked}
-            className="flex items-center justify-center gap-2 rounded-lg border border-violet-500 bg-violet-50 py-2.5 text-xs font-semibold text-violet-600 hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex items-center justify-center gap-2 rounded-lg border border-violet-500 bg-violet-50 dark:bg-violet-950 py-2.5 text-xs font-semibold text-violet-600 dark:text-violet-300 hover:bg-violet-100 dark:hover:bg-violet-900 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Mail size={14} /> {busy ? "Sending..." : "Send Confirmation"}
           </button>
           <button
             onClick={() => onCancel?.(b)}
             disabled={locked}
-            className="flex items-center justify-center gap-2 rounded-lg border border-red-500 bg-red-50 py-2.5 text-xs font-semibold text-red-600 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex items-center justify-center gap-2 rounded-lg border border-red-500 bg-red-50 dark:bg-red-950 py-2.5 text-xs font-semibold text-red-600 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Trash2 size={14} /> Deny Booking
           </button>

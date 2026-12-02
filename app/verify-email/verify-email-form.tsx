@@ -36,7 +36,7 @@ export function VerifyEmailForm({ email }: { email: string }) {
           className="border px-4 py-2 tracking-widest"
         />
         {state.message && (
-          <p role="alert" className="text-red-700">
+          <p role="alert" className="text-red-700 dark:text-red-300">
             {state.message}
           </p>
         )}

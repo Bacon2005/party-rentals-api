@@ -86,7 +86,7 @@ async function Content() {
 export default function Page() {
   return (
     <main className="mx-auto max-w-5xl space-y-5 p-6">
-      <Link href="/dashboard" className="text-active underline">
+      <Link href="/dashboard" className="text-primary underline">
         Party Link dashboard
       </Link>
       <Suspense fallback={<p>Loading review queue…</p>}>

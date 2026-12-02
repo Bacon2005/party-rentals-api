@@ -44,7 +44,7 @@ export function LoginForm() {
           />
         </div>
 
-        {state.message && <p className="text-red-700">{state.message}</p>}
+        {state.message && <p className="text-red-700 dark:text-red-300">{state.message}</p>}
         <button
           type="submit"
           name="intent"
@@ -63,7 +63,7 @@ export function LoginForm() {
       <Link
         href="/sign-up"
         scroll={false}
-        className="rounded-lg border border-neutral-900 px-4 py-2 text-center"
+        className="rounded-lg border border-neutral-900 dark:border-slate-400 px-4 py-2 text-center"
       >
         Sign Up
       </Link>

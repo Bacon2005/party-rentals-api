@@ -3,6 +3,7 @@ import {
   and,
   count,
   countDistinct,
+  desc,
   eq,
   gte,
   inArray,
@@ -48,15 +49,6 @@ const manilaMonthStart = (month: Date) =>
   new Date(`${monthKey(month)}-01T00:00:00+08:00`);
 const manilaMonthBucket = (timestamp: SQLWrapper) =>
   sql<string>`to_char(timezone('Asia/Manila', ${timestamp}), 'YYYY-MM')`;
-
-export async function getTotalEvents(hostId: string) {
-  const [result] = await db
-    .select({ total: count() })
-    .from(event)
-    .where(eq(event.hostId, hostId));
-
-  return result.total;
-}
 
 // Each reservation item stores the actual booked price. Do not join payment
 // proofs here: multiple proofs for one item must not count as multiple sales.
@@ -105,6 +97,7 @@ export async function getEventBookingTotals(hostId: string, eventIds: string[]) 
   return db
     .select({
       eventId: items.eventId,
+      bookings: countDistinct(items.reservationId),
       revenue: sql<number>`coalesce(sum(${items.unitPrice}), 0)`.mapWith(Number),
       guests: guestTotal,
     })
@@ -115,6 +108,24 @@ export async function getEventBookingTotals(hostId: string, eventIds: string[]) 
     )
     .where(inArray(items.eventId, eventIds))
     .groupBy(items.eventId);
+}
+
+export function getRecentActiveEvents(hostId: string, now: Date) {
+  return db
+    .select({
+      id: event.eventId,
+      name: event.eventName,
+      location: event.location,
+      imageUrl: sql<string | null>`coalesce(${event.eventImage}, ${event.map})`,
+      start: event.startTime,
+      end: event.endTime,
+    })
+    .from(event)
+    .where(
+      and(eq(event.hostId, hostId), eq(event.status, "published"), gte(event.endTime, now)),
+    )
+    .orderBy(desc(event.createdAt))
+    .limit(5);
 }
 
 export async function getMonthlyBookingTotals(
@@ -156,16 +167,14 @@ function changeFromPreviousMonth(current: number, previous: number) {
   return previous === 0 ? null : (current - previous) / previous;
 }
 
-export async function getMonthlySummaryChanges(hostId: string, now = new Date()) {
+export async function getMonthlySummary(hostId: string, now = new Date()) {
   const [previousMonth, currentMonth] = getManilaMonths(now, 2);
   const start = manilaMonthStart(previousMonth);
-  const previousKey = monthKey(previousMonth);
-  const currentKey = monthKey(currentMonth);
   const eventMonth = manilaMonthBucket(event.createdAt);
   const items = confirmedBookingItems(hostId);
   const bookingMonth = manilaMonthBucket(items.reservedAt);
 
-  const [events, stats] = await Promise.all([
+  const [events, bookings] = await Promise.all([
     db
       .select({ month: eventMonth, events: count() })
       .from(event)
@@ -178,7 +187,7 @@ export async function getMonthlySummaryChanges(hostId: string, now = new Date())
         month: bookingMonth,
         bookings: countDistinct(items.reservationId),
         guests: sql<number>`${countDistinct(items.attendeeId)} + ${addedGuests}`.mapWith(Number),
-        revenue: sql<number>`sum(${items.unitPrice})`.mapWith(Number),
+        revenue: sql<number>`coalesce(sum(${items.unitPrice}), 0)`.mapWith(Number),
       })
       .from(items)
       .leftJoin(
@@ -189,15 +198,27 @@ export async function getMonthlySummaryChanges(hostId: string, now = new Date())
       .groupBy(bookingMonth),
   ]);
 
-  const currentEvents = events.find((row) => row.month === currentKey)?.events ?? 0;
-  const previousEvents = events.find((row) => row.month === previousKey)?.events ?? 0;
-  const current = stats.find((row) => row.month === currentKey);
-  const previous = stats.find((row) => row.month === previousKey);
+  function totalsForMonth(month: Date) {
+    const key = monthKey(month);
+    const stats = bookings.find((row) => row.month === key);
+    return {
+      events: events.find((row) => row.month === key)?.events ?? 0,
+      bookings: stats?.bookings ?? 0,
+      guests: stats?.guests ?? 0,
+      revenue: stats?.revenue ?? 0,
+    };
+  }
+
+  const totals = totalsForMonth(currentMonth);
+  const previous = totalsForMonth(previousMonth);
 
   return {
-    events: changeFromPreviousMonth(currentEvents, previousEvents),
-    bookings: changeFromPreviousMonth(current?.bookings ?? 0, previous?.bookings ?? 0),
-    guests: changeFromPreviousMonth(current?.guests ?? 0, previous?.guests ?? 0),
-    revenue: changeFromPreviousMonth(current?.revenue ?? 0, previous?.revenue ?? 0),
+    totals,
+    changes: {
+      events: changeFromPreviousMonth(totals.events, previous.events),
+      bookings: changeFromPreviousMonth(totals.bookings, previous.bookings),
+      guests: changeFromPreviousMonth(totals.guests, previous.guests),
+      revenue: changeFromPreviousMonth(totals.revenue, previous.revenue),
+    },
   };
 }

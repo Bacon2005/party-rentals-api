@@ -1,3 +1,12 @@
+export const tableArrivalStatuses = ["not_arrived", "partial", "complete"] as const;
+export type TableArrivalStatus = (typeof tableArrivalStatuses)[number];
+
+export const tableArrivalLabels: Record<TableArrivalStatus, string> = {
+  not_arrived: "Not arrived",
+  partial: "Partially arrived",
+  complete: "All guests arrived",
+};
+
 export type EventGuest = {
   id: string;
   buyer: string;
@@ -6,6 +15,7 @@ export type EventGuest = {
   tableLabel: string | null;
   tableGuests: string[] | null;
   arrived: boolean;
+  tableArrivalStatus: TableArrivalStatus | null;
 };
 
 export function arrivalLabel(arrived: boolean) {
@@ -29,6 +39,8 @@ export function guestExportValues(guest: EventGuest) {
     isTicket ? "Ticket" : "Table",
     guest.ticketName ?? guest.tableLabel ?? "",
     guest.tableGuests?.join("\n") ?? "",
-    isTicket ? arrivalLabel(guest.arrived) : "",
+    isTicket
+      ? arrivalLabel(guest.arrived)
+      : tableArrivalLabels[guest.tableArrivalStatus ?? "not_arrived"],
   ];
 }

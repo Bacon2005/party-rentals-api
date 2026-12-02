@@ -3,6 +3,9 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
+  --color-foreground: var(--dashboard);
+  --color-primary: var(--link);
+  --color-border: var(--border-color);
   --color-background: var(--background);
   --color-dashboard: var(--dashboard);
   --color-dashboard-text: var(--dashboard-text);
@@ -21,6 +24,7 @@
   --dashboard-text: #716d78;
   --form-button: #6c2cf5;
   --active: #6c2cf5;
+  --link: #6c2cf5;
   --border-color: #e1e7f2;
   --hover: #4b18c8;
   --highlight: #f02bb8;
@@ -32,6 +36,8 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --background: #171a2b;
+  --cards: #22263a;
+  --link: #c4b5fd;
   --dashboard: #f1f5f9;
   --dashboard-text: #a8adc2;
   --border-color: #34394f;
@@ -42,9 +48,12 @@ body {
   color: var(--dashboard);
 }
 
-/* Adapt existing dashboard surfaces to the selected theme. */
+/* Shared neutral surfaces and controls across the web app. */
 @layer utilities {
-  [data-theme="dark"] :is(.bg-white, .bg-slate-50, .bg-neutral-50) {
+  [data-theme="dark"] .bg-white {
+    background-color: var(--cards);
+  }
+  [data-theme="dark"] :is(.bg-slate-50, .bg-neutral-50) {
     background-color: var(--background);
   }
   [data-theme="dark"]
@@ -52,12 +61,13 @@ body {
       .bg-slate-100,
       .bg-neutral-100,
       .hover\:bg-slate-100:hover,
+      .hover\:bg-slate-200:hover,
       .hover\:bg-neutral-100:hover,
       .hover\:bg-slate-50:hover
     ) {
-    background-color: #23283d;
+    background-color: #30354b;
   }
-  [data-theme="dark"] :is(.bg-slate-200, .bg-neutral-200) {
+  [data-theme="dark"] :is(.bg-slate-200, .bg-neutral-200, .bg-slate-300, .disabled\:bg-slate-200:disabled) {
     background-color: #34394f;
   }
   [data-theme="dark"]
@@ -73,6 +83,8 @@ body {
   }
   [data-theme="dark"]
     :is(
+      .text-gray-500,
+      .text-zinc-500,
       .text-slate-600,
       .text-slate-500,
       .text-neutral-600,
@@ -82,6 +94,7 @@ body {
   }
   [data-theme="dark"]
     :is(
+      .border-gray-300,
       .border-slate-100,
       .border-slate-200,
       .border-slate-300,

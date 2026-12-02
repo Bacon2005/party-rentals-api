@@ -11,8 +11,8 @@ import { connection } from "next/server";
 export default function SettingsPage() {
   return (
     <div className="rounded-xl bg-cards p-4 sm:p-6 border-border-color border shadow-lg">
-      <h1 className="text-3xl font-bold text-black">Settings</h1>
-      <p className="mt-1 text-sm text-form-button/70">
+      <h1 className="text-3xl font-bold text-dashboard">Settings</h1>
+      <p className="mt-1 text-sm text-dashboard-text">
         Manage your account, event preferences, and platform settings.
       </p>
 

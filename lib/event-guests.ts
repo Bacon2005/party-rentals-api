@@ -7,10 +7,11 @@ import {
   profiles,
   reservation,
   reservationItem,
+  tableAttendance,
   tableReservationGuests,
   ticketAttendance,
 } from "@/db/schema";
-import type { EventGuest } from "./event-guests-dto";
+import type { EventGuest, TableArrivalStatus } from "./event-guests-dto";
 
 export async function getEventGuests(hostId: string, eventId: string) {
   const ownedEvent = and(eq(event.eventId, eventId), eq(event.hostId, hostId));
@@ -29,6 +30,7 @@ export async function getEventGuests(hostId: string, eventId: string) {
       tableLabel: eventTable.label,
       tableGuests: tableReservationGuests.names,
       arrived: sql<boolean>`coalesce(${ticketAttendance.arrived}, false)`,
+      tableArrivalStatus: tableAttendance.status,
     })
     .from(reservationItem)
     .innerJoin(
@@ -48,6 +50,10 @@ export async function getEventGuests(hostId: string, eventId: string) {
     .leftJoin(
       ticketAttendance,
       eq(reservationItem.reservationItemId, ticketAttendance.reservationItemId),
+    )
+    .leftJoin(
+      tableAttendance,
+      eq(reservationItem.reservationItemId, tableAttendance.reservationItemId),
     )
     .innerJoin(
       event,
@@ -98,6 +104,46 @@ export async function setTicketArrival(
       set: { arrived },
     })
     .returning({ arrived: ticketAttendance.arrived });
+
+  return updated;
+}
+
+export async function setTableArrival(
+  hostId: string,
+  eventId: string,
+  itemId: string,
+  status: TableArrivalStatus,
+) {
+  const confirmedTable = db
+    .select({
+      reservationItemId: reservationItem.reservationItemId,
+      status: sql<TableArrivalStatus>`${status}::text`.as("status"),
+    })
+    .from(reservationItem)
+    .innerJoin(
+      reservation,
+      eq(reservationItem.reservationId, reservation.reservationId),
+    )
+    .innerJoin(eventTable, eq(reservationItem.tableId, eventTable.tableId))
+    .innerJoin(event, eq(eventTable.eventId, event.eventId))
+    .where(
+      and(
+        eq(reservationItem.reservationItemId, itemId),
+        eq(reservationItem.itemType, "table"),
+        eq(reservation.status, "Confirmed"),
+        eq(event.eventId, eventId),
+        eq(event.hostId, hostId),
+      ),
+    );
+
+  const [updated] = await db
+    .insert(tableAttendance)
+    .select(confirmedTable)
+    .onConflictDoUpdate({
+      target: tableAttendance.reservationItemId,
+      set: { status },
+    })
+    .returning({ tableArrivalStatus: tableAttendance.status });
 
   return updated;
 }

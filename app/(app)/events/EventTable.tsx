@@ -1,9 +1,9 @@
 // EventsTable.tsx
-import { CalendarDays, Clock, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import type { Event } from "./types";
 import { EventStatusBadge } from "./Badges";
 import EventThumb from "./EventThumb";
-import { formatDate, formatTimeRange } from "./format";
+import { EventSchedule } from "./EventSchedule";
 
 interface Props {
   events: Event[];
@@ -13,7 +13,7 @@ interface Props {
 
 const th =
   "bg-slate-100 px-2 py-2.5 text-left text-[11px] font-medium text-slate-500 first:rounded-l-lg last:rounded-r-lg";
-const td = "bg-white border-border-color px-2 py-2.5 text-xs text-slate-900";
+const td = "border-border-color px-2 py-2.5 text-xs text-slate-900";
 
 const HEADERS = [
   "Event",
@@ -73,14 +73,7 @@ export default function EventsTable({ events, selectedId, onSelect }: Props) {
                   </div>
                 </td>
                 <td className={td}>
-                  <div className="flex items-center gap-1.5">
-                    <CalendarDays className="h-3.5 w-3.5" />
-                    {formatDate(e.startTime)}
-                  </div>
-                  <div className="mt-1 flex items-center gap-1.5 text-slate-500">
-                    <Clock className="h-3.5 w-3.5" />
-                    {formatTimeRange(e.startTime, e.endTime)}
-                  </div>
+                  <EventSchedule start={e.startTime} end={e.endTime} />
                 </td>
                 <td className={td}>
                   <div className="flex items-center gap-1.5">
@@ -94,6 +87,23 @@ export default function EventsTable({ events, selectedId, onSelect }: Props) {
                 <td className={td}>
                   <EventStatusBadge status={e.status} />
                 </td>
+                {/* <td className={td}>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => onSelect(e.id)}
+                      className="rounded-md bg-violet-100 dark:bg-violet-950 px-3 py-1.5 text-xs font-medium text-violet-600 dark:text-violet-300 hover:bg-violet-200 dark:hover:bg-violet-900"
+                    >
+                      View
+                    </button>
+                    <button
+                      onClick={(ev) => ev.stopPropagation()}
+                      aria-label="More actions"
+                      className="rounded-md border border-slate-200 p-1.5 dark:border-slate-700"
+                    >
+                      <MoreHorizontal className="h-4 w-4" />
+                    </button>
+                  </div>
+                </td> */}
               </tr>
             ))
           )}

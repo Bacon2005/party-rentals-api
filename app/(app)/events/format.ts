@@ -1,24 +1,17 @@
 // format.ts
 const TZ = "Asia/Manila";
 
-export const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: TZ,
-  });
+const eventDateTime = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  timeZone: TZ,
+});
 
-const time = (iso: string) =>
-  new Date(iso).toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: TZ,
-  });
-
-export const formatTimeRange = (start: string, end: string) =>
-  `${time(start)} - ${time(end)}`;
-
+export const formatEventDateTime = (iso: string) =>
+  eventDateTime.format(new Date(iso));
 
 // ISO string -> "YYYY-MM-DDTHH:mm" in Manila time (for <input type="datetime-local">)
 export function toInputValue(iso: string) {

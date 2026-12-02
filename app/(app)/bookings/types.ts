@@ -1,5 +1,6 @@
 export type BookingStatus = "Confirmed" | "Pending" | "Denied";
 export type BookingKind = "vip" | "table" | "general";
+export type BookingEvent = { id: string; name: string };
 
 export interface Booking {
   id: string;
@@ -7,6 +8,7 @@ export interface Booking {
   name: string;
   email: string;
   phone: string;
+  eventId: string;
   event: string;
   eventDate: string;
   eventTime: string;

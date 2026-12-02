@@ -1,15 +1,17 @@
 import Link from "next/link";
-import { ArrowRight, MoreHorizontal } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { ArrowRight } from "lucide-react";
 import { connection } from "next/server";
 import { verifyUser } from "@/lib/auth";
-import { getEventBookingTotals } from "@/lib/dashboard";
-import { getEventStatus, type EventStatus } from "@/lib/event-status";
+import { getEventBookingTotals, getRecentActiveEvents } from "@/lib/dashboard";
+import { EventSchedule } from "../events/EventSchedule";
+
+type EventStatus = "Upcoming" | "Ongoing";
 
 type RecentEvent = {
   id: string;
   name: string;
-  date: string;
+  start: string;
+  end: string;
   location: string;
   bookings: number;
   guests: number;
@@ -18,61 +20,37 @@ type RecentEvent = {
   imageUrl?: string;
 };
 
-type RecentEventRow = {
-  event_id: string;
-  event_name: string;
-  start_time: string;
-  end_time: string;
-  location: string | null;
-  bookings: number | string;
-  image_url: string | null;
-};
-
-const dateFmt = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  timeZone: "Asia/Manila",
-});
-
 async function getRecentEvents(): Promise<RecentEvent[]> {
-  const [profile, supabase] = await Promise.all([verifyUser(), createClient()]);
-  const { data, error } = await supabase.rpc("get_recent_events", {
-    p_limit: 5,
-  });
-  if (error) throw new Error(error.message);
-
-  const rows = (data ?? []) as RecentEventRow[];
+  const profile = await verifyUser();
+  const now = new Date();
+  const rows = await getRecentActiveEvents(profile.id, now);
   const eventTotals = await getEventBookingTotals(
     profile.id,
-    rows.map((row) => row.event_id),
+    rows.map((row) => row.id),
   );
   const totalsByEvent = new Map(eventTotals.map((row) => [row.eventId, row]));
 
-  const now = new Date(); // safe: after the cookies() access above
-
   return rows.map((row) => {
-    const start = new Date(row.start_time);
-    const end = new Date(row.end_time);
-    const totals = totalsByEvent.get(row.event_id);
+    const totals = totalsByEvent.get(row.id);
     return {
-      id: row.event_id,
-      name: row.event_name,
-      date: dateFmt.format(start),
+      id: row.id,
+      name: row.name,
+      start: row.start.toISOString(),
+      end: row.end.toISOString(),
       location: row.location ?? "TBA",
-      bookings: Number(row.bookings),
+      bookings: totals?.bookings ?? 0,
       guests: totals?.guests ?? 0,
       revenue: totals?.revenue ?? 0,
-      status: getEventStatus(start, end, now),
-      imageUrl: row.image_url ?? undefined,
+      status: row.start > now ? "Upcoming" : "Ongoing",
+      imageUrl: row.imageUrl ?? undefined,
     };
   });
 }
 
 const statusStyles: Record<EventStatus, string> = {
-  Upcoming: "bg-[#EFE7FF] text-[#6C2CF5]",
-  Ongoing: "bg-[#E3F8EC] text-[#16A34A]",
-  Completed: "bg-[#F1F1F4] text-[#71717A]",
+  Upcoming:
+    "bg-[#EFE7FF] dark:bg-violet-950 text-[#6C2CF5] dark:text-violet-300",
+  Ongoing: "bg-[#E3F8EC] dark:bg-green-950 text-[#16A34A] dark:text-green-300",
 };
 
 const peso = new Intl.NumberFormat("en-PH", {
@@ -80,7 +58,8 @@ const peso = new Intl.NumberFormat("en-PH", {
   currency: "PHP",
 });
 
-const th = "px-3 py-3 text-left text-xs font-medium text-[#6B7AA8]";
+const th =
+  "px-3 py-3 text-left text-xs font-medium text-[#6B7AA8] dark:text-dashboard-text";
 const td = "px-3 py-3 text-sm text-foreground";
 
 export async function RecentEvents() {
@@ -101,9 +80,9 @@ export async function RecentEvents() {
       <div className="overflow-x-auto">
         <table className="w-full min-w-205 border-collapse">
           <thead>
-            <tr className="bg-[#F6F7FB]">
+            <tr className="bg-[#F6F7FB] dark:bg-slate-800">
               <th className={`${th} rounded-l-lg`}>Event</th>
-              <th className={th}>Date</th>
+              <th className={th}>Date &amp; Time</th>
               <th className={th}>Location</th>
               <th className={`${th} text-center`}>Bookings</th>
               <th className={`${th} text-center`}>Guests</th>
@@ -118,9 +97,9 @@ export async function RecentEvents() {
               <tr>
                 <td
                   colSpan={8}
-                  className={`${td} py-8 text-center text-[#6B7AA8]`}
+                  className={`${td} py-8 text-center text-[#6B7AA8] dark:text-dashboard-text`}
                 >
-                  No events yet.
+                  No upcoming or ongoing events.
                 </td>
               </tr>
             )}
@@ -139,13 +118,17 @@ export async function RecentEvents() {
                         className="h-10 w-10 rounded-md object-cover"
                       />
                     ) : (
-                      <div className="h-10 w-10 shrink-0 rounded-md bg-[#C4C4C4]" />
+                      <div className="h-10 w-10 shrink-0 rounded-md bg-[#C4C4C4] dark:bg-slate-700" />
                     )}
                     <span className="font-semibold">{event.name}</span>
                   </div>
                 </td>
-                <td className={`${td} text-[#6B7AA8]`}>{event.date}</td>
-                <td className={`${td} text-[#6B7AA8]`}>{event.location}</td>
+                <td className={`${td} text-[#6B7AA8] dark:text-dashboard-text`}>
+                  <EventSchedule start={event.start} end={event.end} />
+                </td>
+                <td className={`${td} text-[#6B7AA8] dark:text-dashboard-text`}>
+                  {event.location}
+                </td>
                 <td className={`${td} text-center`}>{event.bookings}</td>
                 <td className={`${td} text-center`}>{event.guests}</td>
                 <td className={td}>{peso.format(event.revenue)}</td>
@@ -159,24 +142,24 @@ export async function RecentEvents() {
                 <td className={td}>
                   <div className="flex items-center justify-center gap-3">
                     <Link
-                      href={`/events/${event.id}`}
-                      className="min-w-15 rounded-lg bg-[#F1EAFE] px-5 py-2 text-center text-xs font-medium text-primary hover:bg-[#E6DAFD]"
+                      href={`/events?event=${encodeURIComponent(event.id)}`}
+                      className="min-w-15 rounded-lg bg-[#F1EAFE] dark:bg-violet-950 px-5 py-2 text-center text-xs font-medium text-primary hover:bg-[#E6DAFD] dark:hover:bg-violet-900"
                     >
                       View Event
                     </Link>
                     <Link
-                      href={`/bookings`}
-                      className="min-w-15 rounded-lg bg-[#F1EAFE] px-5 py-2 text-center text-xs font-medium text-primary hover:bg-[#E6DAFD]"
+                      href={`/bookings?event=${encodeURIComponent(event.id)}`}
+                      className="min-w-15 rounded-lg bg-[#F1EAFE] dark:bg-violet-950 px-5 py-2 text-center text-xs font-medium text-primary hover:bg-[#E6DAFD] dark:hover:bg-violet-900"
                     >
                       View Bookings
                     </Link>
-                    <button
+                    {/* <button
                       type="button"
                       aria-label={`More actions for ${event.name}`}
-                      className="rounded-md border border-border p-1 text-foreground hover:bg-[#F6F7FB]"
+                      className="rounded-md border border-border p-1 text-foreground hover:bg-[#F6F7FB] dark:hover:bg-slate-800"
                     >
                       <MoreHorizontal size={16} />
-                    </button>
+                    </button> */}
                   </div>
                 </td>
               </tr>

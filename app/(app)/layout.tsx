@@ -22,7 +22,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <RequireUser />
       </Suspense>
 
-      <Sidebar />
+      <Suspense fallback={<div aria-hidden="true" className="w-60 shrink-0 bg-sidebar-background" />}>
+        <Sidebar />
+      </Suspense>
 
       {/* min-w-0 lets wide tables shrink instead of pushing the page sideways */}
       <div className="flex min-w-0 flex-1 flex-col bg-background">

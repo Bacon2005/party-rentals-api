@@ -70,7 +70,7 @@ export function ThemePicker({ collapsed }: { collapsed: boolean }) {
           >
             <Icon className="size-4" />
             {label}
-            {theme === value && <Check className="ml-auto size-4 text-violet-500" />}
+            {theme === value && <Check className="ml-auto size-4 text-violet-500 dark:text-violet-300" />}
           </button>
         ))}
       </div>

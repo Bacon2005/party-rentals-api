@@ -12,7 +12,7 @@ export function HostAgreementForm() {
         <span>I agree to the host agreement (version 2026-01).</span>
       </label>
       {state.message && (
-        <p role="alert" className="text-red-700">
+        <p role="alert" className="text-red-700 dark:text-red-300">
           {state.message}
         </p>
       )}

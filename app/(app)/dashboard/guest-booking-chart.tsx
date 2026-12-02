@@ -89,7 +89,7 @@ export default function BookingsGuestsChart() {
             role="alert"
             className="flex h-full flex-col items-center justify-center gap-3"
           >
-            <p className="text-sm text-red-500">{error}</p>
+            <p className="text-sm text-red-500 dark:text-red-300">{error}</p>
             <button
               onClick={() => setRetryCount((count) => count + 1)}
               className="text-sm font-medium text-primary underline"
@@ -110,11 +110,11 @@ export default function BookingsGuestsChart() {
               margin={{ top: 8, right: 4, left: -12, bottom: 0 }}
               barGap={6}
             >
-              <CartesianGrid stroke="#E8EAF3" vertical horizontal />
+              <CartesianGrid stroke="var(--border-color)" vertical horizontal />
 
               <XAxis
                 dataKey="month"
-                tick={{ fill: "#71717A", fontSize: 12 }}
+                tick={{ fill: "var(--dashboard-text)", fontSize: 12 }}
                 axisLine={false}
                 tickLine={false}
                 tickMargin={12}
@@ -122,7 +122,7 @@ export default function BookingsGuestsChart() {
 
               <YAxis
                 allowDecimals={false}
-                tick={{ fill: "#71717A", fontSize: 12 }}
+                tick={{ fill: "var(--dashboard-text)", fontSize: 12 }}
                 axisLine={false}
                 tickLine={false}
               />
@@ -130,13 +130,14 @@ export default function BookingsGuestsChart() {
               <Tooltip
                 cursor={{ fill: "rgba(108, 44, 245, 0.05)" }}
                 contentStyle={{
-                  backgroundColor: "var(--background)",
-                  border: "1px solid var(--border)",
+                  backgroundColor: "var(--cards)",
+                  border: "1px solid var(--border-color)",
                   borderRadius: "12px",
                   fontSize: "12px",
                 }}
+                itemStyle={{ color: "var(--dashboard)" }}
                 labelStyle={{
-                  color: "var(--foreground)",
+                  color: "var(--dashboard)",
                   fontWeight: 600,
                 }}
               />
@@ -153,7 +154,7 @@ export default function BookingsGuestsChart() {
               <Bar
                 dataKey="bookings"
                 name="Bookings"
-                fill="#6C2CF5"
+                fill="var(--link)"
                 radius={[12, 12, 0, 0]}
                 maxBarSize={26}
               />

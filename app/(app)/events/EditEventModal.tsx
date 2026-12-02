@@ -75,7 +75,7 @@ export default function EditEventModal({ event, onClose }: Props) {
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="text-violet-600 hover:text-violet-800"
+            className="text-violet-600 dark:text-violet-300 hover:text-violet-800 dark:hover:text-violet-200"
           >
             <X className="h-5 w-5" />
           </button>
@@ -154,7 +154,7 @@ export default function EditEventModal({ event, onClose }: Props) {
           </div>
         </div>
 
-        {error && <p className="text-xs text-red-600">{error}</p>}
+        {error && <p className="text-xs text-red-600 dark:text-red-300">{error}</p>}
 
         <div className="flex justify-end gap-2 pt-1">
           <button

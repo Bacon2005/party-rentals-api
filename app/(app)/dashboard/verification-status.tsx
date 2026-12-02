@@ -19,14 +19,14 @@ export async function VerificationStatus() {
             ? "/become-host"
             : "/verify-identity"
         }
-        className="mr-4 text-active underline"
+        className="mr-4 text-primary underline"
       >
         {profile.tier === "verified_guest"
           ? "Become a host"
           : "View ID verification"}
       </Link>
       {profile.isAdmin && (
-        <Link href="/admin/verifications" className="text-active underline">
+        <Link href="/admin/verifications" className="text-primary underline">
           Review IDs
         </Link>
       )}

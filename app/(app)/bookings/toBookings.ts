@@ -50,6 +50,7 @@ export function toBookings(rows: Row[]): Booking[] {
       name: r.guestName ?? "Unknown",
       email: r.email ?? "",
       phone: "—",
+      eventId: r.eventId,
       event: r.eventName,
       eventDate: "—",
       eventTime: "—",

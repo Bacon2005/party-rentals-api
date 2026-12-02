@@ -28,10 +28,10 @@ export default function AuthLayout({
       </Suspense>
       {/* background blobs: clipped by <main>, behind everything */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[#FFFBC2] blur-[110px]" />
-        <div className="absolute -top-40 left-1/4 h-80 w-lg rounded-full bg-[#EBD3FB] blur-[110px]" />
-        <div className="absolute -bottom-40 left-1/3 h-80 w-136 rounded-full bg-[#9DFBFF] blur-[110px]" />
-        <div className="absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-[#EBD3FB] blur-[110px]" />
+        <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[#FFFBC2] dark:bg-amber-950 blur-[110px]" />
+        <div className="absolute -top-40 left-1/4 h-80 w-lg rounded-full bg-[#EBD3FB] dark:bg-violet-950 blur-[110px]" />
+        <div className="absolute -bottom-40 left-1/3 h-80 w-136 rounded-full bg-[#9DFBFF] dark:bg-cyan-950 blur-[110px]" />
+        <div className="absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-[#EBD3FB] dark:bg-violet-950 blur-[110px]" />
       </div>
 
       <div className="flex max-w-full flex-row items-center justify-center gap-10 px-2 py-8 md:px-16">

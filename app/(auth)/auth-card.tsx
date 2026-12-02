@@ -30,7 +30,7 @@ export function AuthCard() {
 
   return (
     // static card: padding lives here and never changes
-    <div className="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-black/10">
+    <div className="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-black/10 dark:ring-white/10">
       {/* animated wrapper: no padding, only its height changes */}
       <div
         style={{ height }}

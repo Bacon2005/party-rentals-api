@@ -12,7 +12,7 @@ interface Props {
 
 const th =
   "bg-slate-100 px-2 py-2.5 text-left text-[11px] font-medium text-slate-500 first:rounded-l-lg last:rounded-r-lg";
-const td = "bg-white border-border-color px-2 py-2.5 text-xs text-slate-900";
+const td = "border-border-color px-2 py-2.5 text-xs text-slate-900";
 
 const HEADERS = [
   "Guest Name",
@@ -56,7 +56,7 @@ export default function BookingsTable({
               <tr
                 key={b.id}
                 onClick={() => onSelect(b.id)}
-                className={`cursor-pointer bg-background-color hover:bg-slate-200 ${
+                className={`cursor-pointer hover:bg-slate-200 ${
                   b.id === selectedId ? "bg-slate-50 " : ""
                 }`}
               >

@@ -96,7 +96,7 @@ export function SignUpForm() {
           />
         </div>
         {state.message && (
-          <p role="alert" className="text-red-700">
+          <p role="alert" className="text-red-700 dark:text-red-300">
             {state.message}
           </p>
         )}
@@ -118,7 +118,7 @@ export function SignUpForm() {
       <Link
         href="/login"
         scroll={false}
-        className="rounded-lg border border-neutral-900 px-4 py-2 text-center"
+        className="rounded-lg border border-neutral-900 dark:border-slate-400 px-4 py-2 text-center"
       >
         Login
       </Link>

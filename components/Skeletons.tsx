@@ -1,6 +1,6 @@
 import { cardClass } from "@/app/(app)/settings/ui";
 
-const PULSE = "animate-pulse bg-neutral-400";
+const PULSE = "motion-safe:animate-pulse bg-neutral-400 dark:bg-slate-600";
 const BAR = `${PULSE} rounded`;
 const array = [0, 1];
 
@@ -321,6 +321,139 @@ export function BookingsSkeleton({
       </div>
 
       <span className="sr-only">Loading bookings…</span>
+    </div>
+  );
+}
+
+const loadingPanel = "min-w-0 rounded-xl border border-border-color bg-cards p-5";
+const revenueBarHeights = ["h-1/3", "h-1/2", "h-2/5", "h-2/3", "h-3/5", "h-4/5"];
+
+export function AnalyticsSkeleton() {
+  return (
+    <div role="status">
+      <span className="sr-only">Loading analytics</span>
+      <div aria-hidden="true" className="space-y-4">
+        <div className={`${loadingPanel} grid gap-4 sm:grid-cols-2`}>
+          <FieldSkeleton />
+          <FieldSkeleton />
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {[0, 1, 2].map((card) => (
+            <div key={card} className={`${loadingPanel} flex items-center gap-4`}>
+              <div className={`${PULSE} size-12 shrink-0 rounded-lg`} />
+              <div className="min-w-0 space-y-2">
+                <div className={`${BAR} h-6 w-16 max-w-full`} />
+                <div className={`${BAR} h-3 w-24 max-w-full`} />
+                <div className={`${BAR} h-2.5 w-14 max-w-full`} />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div className={loadingPanel}>
+            <div className={`${BAR} mb-4 h-4 w-36 max-w-full`} />
+            <div className="flex h-72 items-end justify-around gap-2 border-b border-l border-border-color px-3 sm:gap-4">
+              {revenueBarHeights.map((height) => (
+                <div key={height} className={`${PULSE} ${height} max-w-10 flex-1 rounded-t-sm`} />
+              ))}
+            </div>
+          </div>
+
+          <div className={loadingPanel}>
+            <div className={`${BAR} mb-4 h-4 w-52 max-w-full`} />
+            <div className="flex flex-wrap items-center gap-6">
+              <div className={`${PULSE} relative aspect-square w-full max-w-52 rounded-full`}>
+                <div className="absolute inset-[19%] rounded-full bg-cards" />
+              </div>
+              <div className="min-w-20 flex-1 space-y-3">
+                <div className={`${BAR} h-3 w-full`} />
+                <div className={`${BAR} h-3 w-4/5`} />
+                <div className={`${BAR} h-3 w-3/4`} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const eventTableColumns = "grid grid-cols-[2fr_1.5fr_1.25fr_repeat(3,0.75fr)_1fr_1.25fr] items-center gap-4 px-2";
+
+export function EventsSkeleton() {
+  return (
+    <div role="status">
+      <span className="sr-only">Loading events</span>
+      <div aria-hidden="true" className="space-y-4">
+        <div className="flex flex-wrap gap-3 rounded-xl border border-border-color bg-cards p-4">
+          <div className={`${BAR} h-9 min-w-[min(100%,12rem)] flex-1`} />
+          <div className={`${BAR} h-9 w-32 max-w-full`} />
+        </div>
+
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className={loadingPanel}>
+            <div className="overflow-hidden">
+              <div className="min-w-200">
+                <div className={`${eventTableColumns} rounded-lg bg-slate-100 py-3`}>
+                  {[0, 1, 2, 3, 4, 5, 6, 7].map((column) => (
+                    <div key={column} className={`${BAR} h-3 w-3/4`} />
+                  ))}
+                </div>
+                {[0, 1, 2, 3].map((row) => (
+                  <div key={row} className={`${eventTableColumns} py-2.5`}>
+                    <div className="flex items-center gap-2.5">
+                      <div className={`${PULSE} size-12 shrink-0 rounded-lg`} />
+                      <div className={`${BAR} h-4 w-24`} />
+                    </div>
+                    <div className="space-y-2">
+                      <div className={`${BAR} h-3 w-full`} />
+                      <div className={`${BAR} h-3 w-3/4`} />
+                    </div>
+                    <div className={`${BAR} h-3 w-full`} />
+                    <div className={`${BAR} h-3 w-5`} />
+                    <div className={`${BAR} h-3 w-5`} />
+                    <div className={`${BAR} h-3 w-10`} />
+                    <div className={`${BAR} h-6 w-16`} />
+                    <div className={`${BAR} h-7 w-12`} />
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className={`${BAR} mt-4 h-3 w-28 max-w-full`} />
+          </div>
+
+          <div className={loadingPanel}>
+            <div className="flex items-center justify-between gap-3">
+              <div className={`${BAR} h-5 w-32`} />
+              <div className={`${BAR} size-4 shrink-0`} />
+            </div>
+            <div className="mt-4 flex items-center gap-3">
+              <div className={`${PULSE} size-14 shrink-0 rounded-lg`} />
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className={`${BAR} h-4 w-3/4`} />
+                <div className={`${BAR} h-3 w-full`} />
+              </div>
+            </div>
+            <div className="mt-4 space-y-3">
+              <div className={`${BAR} h-4 w-3/4`} />
+              <div className={`${BAR} h-4 w-1/2`} />
+              <div className={`${BAR} h-4 w-2/3`} />
+            </div>
+            <div className="mt-4 grid grid-cols-3 gap-2 border-t border-border-color pt-4">
+              {[0, 1, 2].map((stat) => (
+                <div key={stat} className={`${BAR} h-11`} />
+              ))}
+            </div>
+            <div className="mt-5 grid grid-cols-2 gap-2">
+              <div className={`${BAR} h-9`} />
+              <div className={`${BAR} h-9`} />
+              <div className={`${BAR} col-span-2 h-9`} />
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

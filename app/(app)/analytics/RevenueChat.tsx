@@ -19,16 +19,22 @@ export default function RevenueChart({
     <div className="h-72">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data}>
-          <CartesianGrid vertical={false} strokeDasharray="3 3" />
-          <XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={11} minTickGap={24} />
+          <CartesianGrid stroke="var(--border-color)" vertical={false} strokeDasharray="3 3" />
+          <XAxis tick={{ fill: "var(--dashboard-text)" }} dataKey="label" tickLine={false} axisLine={false} fontSize={11} minTickGap={24} />
           <YAxis
+            tick={{ fill: "var(--dashboard-text)" }}
             tickLine={false}
             axisLine={false}
             fontSize={11}
             width={64}
             tickFormatter={(v) => `₱${Number(v).toLocaleString()}`}
           />
-          <Tooltip formatter={(v) => `₱${Number(v).toLocaleString()}`} />
+          <Tooltip
+            contentStyle={{ backgroundColor: "var(--cards)", borderColor: "var(--border-color)", color: "var(--dashboard)" }}
+            itemStyle={{ color: "var(--dashboard)" }}
+            cursor={{ fill: "var(--link)", opacity: 0.1 }}
+            formatter={(v) => `₱${Number(v).toLocaleString()}`}
+          />
           <Bar
             dataKey="revenue"
             name="Revenue"
