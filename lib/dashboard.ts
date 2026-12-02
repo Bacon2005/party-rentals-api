@@ -118,6 +118,7 @@ export function getRecentActiveEvents(hostId: string, now: Date) {
       location: event.location,
       imageUrl: sql<string | null>`coalesce(${event.eventImage}, ${event.map})`,
       start: event.startTime,
+      end: event.endTime,
     })
     .from(event)
     .where(

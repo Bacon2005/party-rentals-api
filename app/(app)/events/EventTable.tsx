@@ -1,9 +1,9 @@
 // EventsTable.tsx
-import { CalendarDays, Clock, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import type { Event } from "./types";
 import { EventStatusBadge } from "./Badges";
 import EventThumb from "./EventThumb";
-import { formatDate, formatTimeRange } from "./format";
+import { EventSchedule } from "./EventSchedule";
 
 interface Props {
   events: Event[];
@@ -73,14 +73,7 @@ export default function EventsTable({ events, selectedId, onSelect }: Props) {
                   </div>
                 </td>
                 <td className={td}>
-                  <div className="flex items-center gap-1.5">
-                    <CalendarDays className="h-3.5 w-3.5" />
-                    {formatDate(e.startTime)}
-                  </div>
-                  <div className="mt-1 flex items-center gap-1.5 text-slate-500">
-                    <Clock className="h-3.5 w-3.5" />
-                    {formatTimeRange(e.startTime, e.endTime)}
-                  </div>
+                  <EventSchedule start={e.startTime} end={e.endTime} />
                 </td>
                 <td className={td}>
                   <div className="flex items-center gap-1.5">
@@ -94,7 +87,7 @@ export default function EventsTable({ events, selectedId, onSelect }: Props) {
                 <td className={td}>
                   <EventStatusBadge status={e.status} />
                 </td>
-                <td className={td}>
+                {/* <td className={td}>
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => onSelect(e.id)}
@@ -110,7 +103,7 @@ export default function EventsTable({ events, selectedId, onSelect }: Props) {
                       <MoreHorizontal className="h-4 w-4" />
                     </button>
                   </div>
-                </td>
+                </td> */}
               </tr>
             ))
           )}

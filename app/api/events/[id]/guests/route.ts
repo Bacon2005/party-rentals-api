@@ -1,14 +1,21 @@
 import { z } from "zod";
 import { getProfile } from "@/lib/auth";
 import { idSchema } from "@/lib/event-dto";
-import { getEventGuests, setTicketArrival } from "@/lib/event-guests";
+import { getEventGuests, setTableArrival, setTicketArrival } from "@/lib/event-guests";
+import { tableArrivalStatuses } from "@/lib/event-guests-dto";
 import { eventGuestsCsv } from "@/lib/event-guests-csv";
 import { eventGuestsXlsx } from "@/lib/event-guests-xlsx";
 
 type Context = { params: Promise<{ id: string }> };
 
 const privateHeaders = { "Cache-Control": "private, no-store" };
-const arrivalUpdate = z.object({ itemId: idSchema, arrived: z.boolean() });
+const arrivalUpdate = z.union([
+  z.strictObject({ itemId: idSchema, arrived: z.boolean() }),
+  z.strictObject({
+    itemId: idSchema,
+    tableArrivalStatus: z.enum(tableArrivalStatuses),
+  }),
+]);
 
 export async function GET(request: Request, { params }: Context) {
   const profile = await getProfile(request);
@@ -63,16 +70,13 @@ export async function PATCH(request: Request, { params }: Context) {
     return Response.json({ error: "Invalid arrival update" }, { status: 400 });
   }
 
-  const { itemId, arrived } = update.data;
-  const saved = await setTicketArrival(
-    profile.id,
-    eventId.data,
-    itemId,
-    arrived,
-  );
+  const arrival = update.data;
+  const saved = "arrived" in arrival
+    ? await setTicketArrival(profile.id, eventId.data, arrival.itemId, arrival.arrived)
+    : await setTableArrival(profile.id, eventId.data, arrival.itemId, arrival.tableArrivalStatus);
   if (!saved)
     return Response.json(
-      { error: "Confirmed ticket not found" },
+      { error: "Confirmed booking item not found" },
       { status: 404 },
     );
 

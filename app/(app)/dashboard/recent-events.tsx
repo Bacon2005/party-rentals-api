@@ -1,15 +1,17 @@
 import Link from "next/link";
-import { ArrowRight, MoreHorizontal } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { connection } from "next/server";
 import { verifyUser } from "@/lib/auth";
 import { getEventBookingTotals, getRecentActiveEvents } from "@/lib/dashboard";
+import { EventSchedule } from "../events/EventSchedule";
 
 type EventStatus = "Upcoming" | "Ongoing";
 
 type RecentEvent = {
   id: string;
   name: string;
-  date: string;
+  start: string;
+  end: string;
   location: string;
   bookings: number;
   guests: number;
@@ -17,13 +19,6 @@ type RecentEvent = {
   status: EventStatus;
   imageUrl?: string;
 };
-
-const dateFmt = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  timeZone: "Asia/Manila",
-});
 
 async function getRecentEvents(): Promise<RecentEvent[]> {
   const profile = await verifyUser();
@@ -40,7 +35,8 @@ async function getRecentEvents(): Promise<RecentEvent[]> {
     return {
       id: row.id,
       name: row.name,
-      date: dateFmt.format(row.start),
+      start: row.start.toISOString(),
+      end: row.end.toISOString(),
       location: row.location ?? "TBA",
       bookings: totals?.bookings ?? 0,
       guests: totals?.guests ?? 0,
@@ -86,7 +82,7 @@ export async function RecentEvents() {
           <thead>
             <tr className="bg-[#F6F7FB] dark:bg-slate-800">
               <th className={`${th} rounded-l-lg`}>Event</th>
-              <th className={th}>Date</th>
+              <th className={th}>Date &amp; Time</th>
               <th className={th}>Location</th>
               <th className={`${th} text-center`}>Bookings</th>
               <th className={`${th} text-center`}>Guests</th>
@@ -128,7 +124,7 @@ export async function RecentEvents() {
                   </div>
                 </td>
                 <td className={`${td} text-[#6B7AA8] dark:text-dashboard-text`}>
-                  {event.date}
+                  <EventSchedule start={event.start} end={event.end} />
                 </td>
                 <td className={`${td} text-[#6B7AA8] dark:text-dashboard-text`}>
                   {event.location}
@@ -157,13 +153,13 @@ export async function RecentEvents() {
                     >
                       View Bookings
                     </Link>
-                    <button
+                    {/* <button
                       type="button"
                       aria-label={`More actions for ${event.name}`}
                       className="rounded-md border border-border p-1 text-foreground hover:bg-[#F6F7FB] dark:hover:bg-slate-800"
                     >
                       <MoreHorizontal size={16} />
-                    </button>
+                    </button> */}
                   </div>
                 </td>
               </tr>

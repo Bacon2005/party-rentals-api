@@ -4,9 +4,11 @@ import {
   type EventGuest,
   guestExportHeaders,
   guestExportValues,
+  tableArrivalLabels,
+  tableArrivalStatuses,
 } from "./event-guests-dto";
 
-const columnWidths = [28, 36, 12, 28, 48, 18];
+const columnWidths = [28, 36, 12, 28, 48, 23];
 const bodyFont = { name: "Arial", size: 11, color: { argb: "FF1E293B" } };
 
 const arrivalValidation: DataValidation = {
@@ -15,6 +17,12 @@ const arrivalValidation: DataValidation = {
   showErrorMessage: true,
   errorStyle: "stop",
   error: "Choose Arrived or Not arrived.",
+};
+
+const tableArrivalValidation: DataValidation = {
+  ...arrivalValidation,
+  formulae: [`"${tableArrivalStatuses.map((status) => tableArrivalLabels[status]).join(",")}"`],
+  error: "Choose a table arrival status from the list.",
 };
 
 function wrappedLines(value: string, width: number) {
@@ -64,15 +72,14 @@ export async function eventGuestsXlsx(eventName: string, guests: EventGuest[]) {
       cell.border = { bottom: { style: "thin", color: { argb: "FFE2E8F0" } } };
     });
 
-    if (guest.ticketName !== null) {
-      const arrival = row.getCell(lastColumn);
-      arrival.dataValidation = arrivalValidation;
-      arrival.fill = {
-        type: "pattern",
-        pattern: "solid",
-        fgColor: { argb: "FFF3E8FF" },
-      };
-    }
+    const arrival = row.getCell(lastColumn);
+    arrival.dataValidation =
+      guest.ticketName !== null ? arrivalValidation : tableArrivalValidation;
+    arrival.fill = {
+      type: "pattern",
+      pattern: "solid",
+      fgColor: { argb: "FFF3E8FF" },
+    };
   }
 
   return new Uint8Array(await workbook.xlsx.writeBuffer());

@@ -19,7 +19,7 @@ function loadTs(relative, mocks = {}) {
     function resolve(name) {
       if (Object.hasOwn(mocks, name)) return mocks[name];
       if (name === "server-only") return {};
-      if (name.startsWith("@/") || name.startsWith("./")) {
+      if (name.startsWith("@/") || name.startsWith("./") || name.startsWith("../")) {
         const base = name.startsWith("@/")
           ? path.join(root, name.slice(2))
           : path.resolve(path.dirname(filename), name);
@@ -362,6 +362,8 @@ test("dashboard cards render actual guest totals and confirmed revenue with cent
   assert.match(ongoingRow, />3<\/td><td\b[^>]*>7<\/td>/);
   assert.ok(ongoingRow.includes("₱1,601.00"));
   assert.match(ongoingRow, />Ongoing<\/span>/);
+  assert.match(ongoingRow, /Starts<\/span> <time[^>]*>Dec 1, 2026, 6:00 PM<\/time>/);
+  assert.match(ongoingRow, /Ends<\/span> <time[^>]*>Dec 2, 2026, 6:00 PM<\/time>/);
   assert.match(ongoingRow, /href="\/events\?event=event-a"/);
   assert.match(ongoingRow, /href="\/bookings\?event=event-a"/);
   assert.match(recent, /Upcoming event<\/span>[\s\S]*?>Upcoming<\/span>/);
@@ -417,21 +419,36 @@ test("dashboard links open the requested event and preselect its booking filter"
   assert.doesNotMatch(bookingsHtml, /Other guest/);
 });
 
-test("the guest workbook merges the event title and adds dropdowns only to ticket rows", async () => {
+test("the guest list and workbook show the correct arrival dropdown for each purchase", async () => {
   const { Workbook } = require("exceljs");
+  const React = require("react");
+  const { renderToStaticMarkup } = require("react-dom/server");
   const eventId = "2d44c5b4-ee25-4cb1-90ad-418392eacf56";
   const name = "Night Market & Friends";
+  const guests = [
+    { id: "ticket", buyer: "=1+1", email: "ticket@example.test", ticketName: "Balcony", tableLabel: null, tableGuests: null, arrived: true, tableArrivalStatus: null },
+    { id: "table", buyer: "Table buyer", email: "table@example.test", ticketName: null, tableLabel: "Table 4", tableGuests: ['Lee, Ren', 'Ren "RJ"'], arrived: false, tableArrivalStatus: "partial" },
+    { id: "other", buyer: "Other ticket", email: "other@example.test", ticketName: "General", tableLabel: null, tableGuests: null, arrived: false, tableArrivalStatus: null },
+  ];
+  const { default: GuestList } = loadTs("app/(app)/events/EventGuestList.tsx");
+  const markup = renderToStaticMarkup(React.createElement(GuestList, { guests, url: "/guests" }));
+  assert.match(markup, />Arrival<\/th>/);
+  assert.doesNotMatch(markup, /Ticket arrival/);
+  const ticketOptions = markup.match(/, Balcony"[^>]*>(.*?)<\/select>/)?.[1] ?? "";
+  assert.match(ticketOptions, />Not arrived<\/option><option value="true" selected="">Arrived<\/option>/);
+  assert.doesNotMatch(ticketOptions, /Partially arrived|All guests arrived/);
+  const tableOptions = markup.match(/, Table 4"[^>]*>(.*?)<\/select>/)?.[1] ?? "";
+  assert.match(tableOptions, />Not arrived<\/option>/);
+  assert.match(tableOptions, /value="partial" selected="">Partially arrived<\/option>/);
+  assert.match(tableOptions, />All guests arrived<\/option>/);
+
   const { GET } = loadTs("app/api/events/[id]/guests/route.ts", {
     "@/lib/auth": { getProfile: async () => ({ id: "host-a" }) },
     "@/lib/event-guests": {
       getEventGuests: async (hostId, id) => {
         assert.equal(hostId, "host-a");
         assert.equal(id, eventId);
-        return { name, guests: [
-          { buyer: "=1+1", email: "ticket@example.test", ticketName: "Balcony", tableLabel: null, tableGuests: null, arrived: true },
-          { buyer: "Table buyer", email: "table@example.test", ticketName: null, tableLabel: "Table 4", tableGuests: ['Lee, Ren', 'Ren "RJ"'], arrived: false },
-          { buyer: "Other ticket", email: "other@example.test", ticketName: "General", tableLabel: null, tableGuests: null, arrived: false },
-        ] };
+        return { name, guests };
       },
     },
   });
@@ -456,11 +473,13 @@ test("the guest workbook merges the event title and adds dropdowns only to ticke
   assert.equal(sheet.getCell("E3").value, null);
   assert.equal(sheet.getCell("E4").value, 'Lee, Ren\nRen "RJ"');
   assert.equal(sheet.getCell("F3").value, "Arrived");
-  assert.equal(sheet.getCell("F4").value, null);
+  assert.equal(sheet.getCell("F4").value, "Partially arrived");
   assert.equal(sheet.getCell("F5").value, "Not arrived");
   for (const cell of ["F3", "F5"]) {
     assert.equal(sheet.getCell(cell).dataValidation.type, "list");
     assert.deepEqual(sheet.getCell(cell).dataValidation.formulae, ['"Arrived,Not arrived"']);
   }
-  assert.equal(sheet.getCell("F4").dataValidation, undefined);
+  assert.deepEqual(sheet.getCell("F4").dataValidation.formulae, [
+    '"Not arrived,Partially arrived,All guests arrived"',
+  ]);
 });

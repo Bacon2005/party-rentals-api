@@ -1,25 +1,39 @@
 "use client";
 
 import { useState } from "react";
-import { arrivalLabel, type EventGuest } from "@/lib/event-guests-dto";
+import {
+  arrivalLabel,
+  type EventGuest,
+  tableArrivalLabels,
+  tableArrivalStatuses,
+  type TableArrivalStatus,
+} from "@/lib/event-guests-dto";
 
-function TicketArrival({ guest, url }: { guest: EventGuest; url: string }) {
-  const [arrived, setArrived] = useState(guest.arrived);
+function GuestArrival({ guest, url }: { guest: EventGuest; url: string }) {
+  const isTicket = guest.ticketName !== null;
+  const [arrival, setArrival] = useState(
+    isTicket ? String(guest.arrived) : (guest.tableArrivalStatus ?? "not_arrived"),
+  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
 
-  async function saveArrival(nextArrived: boolean) {
+  async function saveArrival(nextArrival: string) {
     setSaving(true);
     setError(false);
     try {
       const response = await fetch(url, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ itemId: guest.id, arrived: nextArrived }),
+        body: JSON.stringify(
+          isTicket
+            ? { itemId: guest.id, arrived: nextArrival === "true" }
+            : { itemId: guest.id, tableArrivalStatus: nextArrival },
+        ),
       });
       if (!response.ok) throw new Error("Arrival update failed");
-      const saved: { arrived: boolean } = await response.json();
-      setArrived(saved.arrived);
+      const saved: { arrived: boolean } | { tableArrivalStatus: TableArrivalStatus } =
+        await response.json();
+      setArrival("arrived" in saved ? String(saved.arrived) : saved.tableArrivalStatus);
     } catch {
       setError(true);
     } finally {
@@ -30,15 +44,23 @@ function TicketArrival({ guest, url }: { guest: EventGuest; url: string }) {
   return (
     <div>
       <select
-        aria-label={`Arrival for ${guest.buyer}, ${guest.ticketName}`}
+        aria-label={`Arrival for ${guest.buyer}, ${guest.ticketName ?? guest.tableLabel}`}
         aria-busy={saving}
         className="rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 disabled:opacity-60"
-        value={String(arrived)}
+        value={arrival}
         disabled={saving}
-        onChange={(e) => void saveArrival(e.currentTarget.value === "true")}
+        onChange={(e) => void saveArrival(e.currentTarget.value)}
       >
-        <option value="false">{arrivalLabel(false)}</option>
-        <option value="true">{arrivalLabel(true)}</option>
+        {isTicket ? (
+          <>
+            <option value="false">{arrivalLabel(false)}</option>
+            <option value="true">{arrivalLabel(true)}</option>
+          </>
+        ) : (
+          tableArrivalStatuses.map((status) => (
+            <option key={status} value={status}>{tableArrivalLabels[status]}</option>
+          ))
+        )}
       </select>
       {error && (
         <p role="alert" className="mt-1 text-xs text-red-700 dark:text-red-300">
@@ -83,7 +105,7 @@ export default function EventGuestList({
                   Table guest names
                 </th>
                 <th scope="col" className="px-3 py-2.5">
-                  Ticket arrival
+                  Arrival
                 </th>
               </tr>
             </thead>
@@ -114,11 +136,7 @@ export default function EventGuestList({
                     )}
                   </td>
                   <td className="px-3 py-3">
-                    {guest.ticketName !== null ? (
-                      <TicketArrival guest={guest} url={url} />
-                    ) : (
-                      "—"
-                    )}
+                    <GuestArrival guest={guest} url={url} />
                   </td>
                 </tr>
               ))}

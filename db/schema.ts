@@ -15,6 +15,7 @@ import {
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
+import type { TableArrivalStatus } from "@/lib/event-guests-dto";
 
 // ---------------------------------------------------------------------
 // PROFILES
@@ -255,6 +256,22 @@ export const ticketAttendance = pgTable("ticket_attendance", {
     .references(() => reservationItem.reservationItemId, { onDelete: "cascade" }),
   arrived: boolean("arrived").notNull(),
 }).enableRLS();
+
+export const tableAttendance = pgTable(
+  "table_attendance",
+  {
+    reservationItemId: uuid("reservation_item_id")
+      .primaryKey()
+      .references(() => reservationItem.reservationItemId, { onDelete: "cascade" }),
+    status: text("status").$type<TableArrivalStatus>().notNull(),
+  },
+  (table) => [
+    check(
+      "table_attendance_status_check",
+      sql`${table.status} in ('not_arrived', 'partial', 'complete')`,
+    ),
+  ],
+).enableRLS();
 
 // ---------------------------------------------------------------------
 // PAYMENT PROOF

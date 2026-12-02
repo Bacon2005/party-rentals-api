@@ -6,7 +6,6 @@ import { useState } from "react";
 import EditEventModal from "./EditEventModal";
 import {
   CalendarDays,
-  Clock,
   Download,
   MapPin,
   SquarePen,
@@ -16,7 +15,7 @@ import {
 import type { Event } from "./types";
 import { EventStatusBadge } from "./Badges";
 import EventThumb from "./EventThumb";
-import { formatDate, formatTimeRange } from "./format";
+import { EventSchedule } from "./EventSchedule";
 
 interface Props {
   event: Event;
@@ -55,13 +54,9 @@ export default function EventDetails({ event, onClose }: Props) {
       </div>
 
       <ul className="mt-4 space-y-2 text-sm text-slate-600">
-        <li className="flex items-center gap-2.5">
-          <CalendarDays className="h-4 w-4" />
-          {formatDate(event.startTime)}
-        </li>
-        <li className="flex items-center gap-2.5">
-          <Clock className="h-4 w-4" />
-          {formatTimeRange(event.startTime, event.endTime)}
+        <li className="flex items-start gap-2.5">
+          <CalendarDays aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <EventSchedule start={event.startTime} end={event.endTime} />
         </li>
         <li className="flex items-center gap-2.5">
           <MapPin className="h-4 w-4" />
