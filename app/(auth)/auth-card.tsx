@@ -59,7 +59,7 @@ function Panel({
       ref={panelRef}
       inert={!active}
       aria-hidden={!active}
-      className={`top-0 col-start-1 row-start-1 w-full self-start p-4 transition-opacity duration-200 ease-out motion-reduce:transition-none lg:w-1/2 ${
+      className={`top-0 col-start-1 row-start-1 w-full self-start px-4 py-[clamp(1rem,3dvh,2rem)] transition-opacity duration-200 ease-out motion-reduce:transition-none sm:px-8 lg:w-1/2 ${
         side === "right" ? "right-0 justify-self-end" : "left-0 justify-self-start"
       } ${
         active
@@ -73,9 +73,9 @@ function Panel({
           alt="PartyLink"
           width={290}
           priority
-          className="ml-8 h-auto"
+          className="h-auto w-56 max-w-full sm:w-[290px]"
         />
-        <div className="p-8">{children}</div>
+        {children}
       </div>
     </div>
   );

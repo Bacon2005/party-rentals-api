@@ -20,7 +20,7 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <main className="min-h-dvh bg-white">
+    <main className="h-dvh overflow-hidden bg-white">
       <Suspense fallback={null}>
         <RedirectIfLoggedIn />
       </Suspense>

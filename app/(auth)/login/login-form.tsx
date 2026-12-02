@@ -13,15 +13,15 @@ export function LoginForm() {
   });
 
   return (
-    <div className="flex w-full max-w-md flex-col">
-      <div className="mt-16">
-        <h1 className="text-4xl font-bold text-[#0a1f4d]">Welcome back!</h1>
+    <div className="flex w-full flex-col">
+      <div className="mt-6">
+        <h1 className="text-3xl font-bold text-[#0a1f4d] sm:text-4xl">Welcome back!</h1>
         <p className="mt-2 text-neutral-700">
           Please log in to your account to continue.
         </p>
       </div>
 
-      <form action={action} className="mt-8 flex w-full flex-col gap-5">
+      <form action={action} className="mt-6 flex w-full flex-col gap-4">
         <div className="flex flex-col gap-2">
           <label htmlFor="login-email" className="text-sm font-bold">
             Email
@@ -38,7 +38,7 @@ export function LoginForm() {
               defaultValue={state.email}
               placeholder="Enter your email address"
               required
-              className="w-full bg-transparent text-sm outline-none placeholder:text-neutral-400"
+              className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-neutral-400"
             />
           </div>
         </div>
@@ -58,7 +58,7 @@ export function LoginForm() {
               type="password"
               placeholder="Enter your password"
               required
-              className="w-full bg-transparent text-sm outline-none placeholder:text-neutral-400"
+              className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-neutral-400"
             />
           </div>
           <Link
@@ -86,7 +86,7 @@ export function LoginForm() {
         </button>
       </form>
 
-      <p className="mt-10 text-center text-sm">
+      <p className="mt-6 text-center text-sm">
         Don&apos;t have an account?{" "}
         <Link
           href="/sign-up"
@@ -102,10 +102,10 @@ export function LoginForm() {
 
 export function LoginHero() {
   return (
-    <div className="absolute inset-0 flex flex-col justify-end bg-linear-to-br from-[#1a0b3d] via-[#4b1fa8] to-[#0b0420] p-10">
+    <div className="absolute inset-0 flex flex-col justify-end bg-linear-to-br from-[#1a0b3d] via-[#4b1fa8] to-[#0b0420] p-[clamp(1.5rem,3vw,3rem)]">
       <Image src={LOGIN_IMG} alt="" fill priority sizes="50vw" className="object-cover" />
 
-      <div className="absolute left-10 top-16 w-72 rotate-[-8deg] rounded-2xl bg-white p-5 shadow-xl">
+      <div className="absolute left-[8%] top-[8%] w-[55%] max-w-72 rotate-[-8deg] rounded-2xl bg-white p-5 shadow-xl">
         <p className="text-sm font-medium text-neutral-500">Ticket Booked</p>
         <p className="text-2xl font-bold">Early Birds</p>
         <p className="text-sm font-medium text-neutral-500">
@@ -116,7 +116,7 @@ export function LoginHero() {
         </span>
       </div>
 
-      <div className="absolute left-48 top-44 w-80 rotate-10 rounded-2xl bg-white p-5 shadow-2xl">
+      <div className="absolute left-[36%] top-[26%] w-[56%] max-w-80 rotate-10 rounded-2xl bg-white p-5 shadow-2xl">
         <p className="text-sm font-medium text-neutral-500">Table Booked</p>
         <p className="text-3xl font-extrabold">VIP TABLE 4</p>
         <p className="text-sm font-medium text-neutral-500">
@@ -127,7 +127,7 @@ export function LoginHero() {
         </span>
       </div>
 
-      <div className="absolute left-10 top-96 flex w-80 rotate-[-4deg] items-center gap-4 rounded-2xl bg-white p-5 shadow-xl">
+      <div className="absolute left-[8%] top-[47%] hidden w-[62%] max-w-80 rotate-[-4deg] items-center gap-4 rounded-2xl bg-white p-5 shadow-xl [@media(min-height:760px)]:flex">
         <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-violet-100 text-[#6d2ef5]">
           <Ticket aria-hidden="true" className="h-8 w-8" />
         </div>
@@ -138,7 +138,7 @@ export function LoginHero() {
       </div>
 
       <div className="relative text-white">
-        <h2 className="text-5xl font-bold leading-tight">
+        <h2 className="text-[clamp(2rem,3.5vw,3rem)] font-bold leading-tight">
           Find your people.
           <br />
           Own the night.

@@ -11,7 +11,7 @@ import SIGNUP_IMAGE from "@/components/assets/images/signup_image.png";
 const fieldBox =
   "flex h-12 items-center gap-3 rounded-xl border border-neutral-700 bg-white/60 px-4 transition focus-within:border-[#6d2ef5] focus-within:ring-2 focus-within:ring-[#6d2ef5]/30";
 const fieldInput =
-  "w-full bg-transparent text-sm outline-none placeholder:text-neutral-400";
+  "min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-neutral-400";
 const fieldIcon = "h-5 w-5 shrink-0 text-neutral-400";
 
 export function SignUpForm() {
@@ -23,15 +23,15 @@ export function SignUpForm() {
   });
 
   return (
-    <div className="flex w-full max-w-md flex-col">
-      <div className="mt-8">
-        <h1 className="text-4xl font-bold text-[#0a1f4d]">Create Account</h1>
+    <div className="flex w-full flex-col">
+      <div className="mt-6">
+        <h1 className="text-3xl font-bold text-[#0a1f4d] sm:text-4xl">Create Account</h1>
         <p className="mt-2 text-neutral-700">
           Create your own account to get started.
         </p>
       </div>
 
-      <form action={action} className="mt-8 flex w-full flex-col gap-4">
+      <form action={action} className="mt-6 flex w-full flex-col gap-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
             <label htmlFor="signup-name" className="text-sm font-bold">
@@ -150,7 +150,7 @@ export function SignUpForm() {
         </button>
       </form>
 
-      <p className="mt-8 text-center text-sm">
+      <p className="mt-6 text-center text-sm">
         Already have an account?{" "}
         <Link
           href="/login"
