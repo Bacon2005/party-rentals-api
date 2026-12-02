@@ -6,10 +6,12 @@ import { verifyUser } from "@/lib/auth";
 import { idSchema } from "@/lib/event-dto";
 import { getEventGuests } from "@/lib/event-guests";
 import EventGuestList from "../../EventGuestList";
+import { connection } from "next/server";
 
 type Props = { params: Promise<{ id: string }> };
 
 async function GuestListContent({ params }: Props) {
+  await connection();
   const host = await verifyUser();
   const eventId = idSchema.safeParse((await params).id);
   if (!eventId.success) notFound();
