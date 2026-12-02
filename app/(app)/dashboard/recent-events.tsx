@@ -52,7 +52,8 @@ async function getRecentEvents(): Promise<RecentEvent[]> {
 }
 
 const statusStyles: Record<EventStatus, string> = {
-  Upcoming: "bg-[#EFE7FF] dark:bg-violet-950 text-[#6C2CF5] dark:text-violet-300",
+  Upcoming:
+    "bg-[#EFE7FF] dark:bg-violet-950 text-[#6C2CF5] dark:text-violet-300",
   Ongoing: "bg-[#E3F8EC] dark:bg-green-950 text-[#16A34A] dark:text-green-300",
 };
 
@@ -61,7 +62,8 @@ const peso = new Intl.NumberFormat("en-PH", {
   currency: "PHP",
 });
 
-const th = "px-3 py-3 text-left text-xs font-medium text-[#6B7AA8] dark:text-dashboard-text";
+const th =
+  "px-3 py-3 text-left text-xs font-medium text-[#6B7AA8] dark:text-dashboard-text";
 const td = "px-3 py-3 text-sm text-foreground";
 
 export async function RecentEvents() {
@@ -125,8 +127,12 @@ export async function RecentEvents() {
                     <span className="font-semibold">{event.name}</span>
                   </div>
                 </td>
-                <td className={`${td} text-[#6B7AA8] dark:text-dashboard-text`}>{event.date}</td>
-                <td className={`${td} text-[#6B7AA8] dark:text-dashboard-text`}>{event.location}</td>
+                <td className={`${td} text-[#6B7AA8] dark:text-dashboard-text`}>
+                  {event.date}
+                </td>
+                <td className={`${td} text-[#6B7AA8] dark:text-dashboard-text`}>
+                  {event.location}
+                </td>
                 <td className={`${td} text-center`}>{event.bookings}</td>
                 <td className={`${td} text-center`}>{event.guests}</td>
                 <td className={td}>{peso.format(event.revenue)}</td>

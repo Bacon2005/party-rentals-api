@@ -1,5 +1,5 @@
 // EventsTable.tsx
-import { CalendarDays, Clock, MapPin, MoreHorizontal } from "lucide-react";
+import { CalendarDays, Clock, MapPin } from "lucide-react";
 import type { Event } from "./types";
 import { EventStatusBadge } from "./Badges";
 import EventThumb from "./EventThumb";
@@ -23,7 +23,6 @@ const HEADERS = [
   "Guests",
   "Revenue",
   "Status",
-  "Actions",
 ];
 
 export default function EventsTable({ events, selectedId, onSelect }: Props) {
