@@ -1,5 +1,5 @@
 // EventsTable.tsx
-import { CalendarDays, Clock, MapPin, MoreHorizontal } from "lucide-react";
+import { CalendarDays, Clock, MapPin } from "lucide-react";
 import type { Event } from "./types";
 import { EventStatusBadge } from "./Badges";
 import EventThumb from "./EventThumb";
@@ -23,7 +23,6 @@ const HEADERS = [
   "Guests",
   "Revenue",
   "Status",
-  "Actions",
 ];
 
 export default function EventsTable({ events, selectedId, onSelect }: Props) {
@@ -94,23 +93,6 @@ export default function EventsTable({ events, selectedId, onSelect }: Props) {
                 <td className={td}>₱{e.revenue.toLocaleString()}</td>
                 <td className={td}>
                   <EventStatusBadge status={e.status} />
-                </td>
-                <td className={td}>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => onSelect(e.id)}
-                      className="rounded-md bg-violet-100 px-3 py-1.5 text-xs font-medium text-violet-600 hover:bg-violet-200"
-                    >
-                      View
-                    </button>
-                    <button
-                      onClick={(ev) => ev.stopPropagation()}
-                      aria-label="More actions"
-                      className="rounded-md border border-slate-200 p-1.5 dark:border-slate-700"
-                    >
-                      <MoreHorizontal className="h-4 w-4" />
-                    </button>
-                  </div>
                 </td>
               </tr>
             ))

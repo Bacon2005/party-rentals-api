@@ -2,7 +2,7 @@
 "use client";
 import type { EventFilterState, EventStatus } from "./types";
 
-const STATUSES: EventStatus[] = ["Upcoming", "Ongoing", "Finished"];
+const STATUSES: EventStatus[] = ["Upcoming", "Ongoing", "Completed"];
 
 interface Props {
   filters: EventFilterState;

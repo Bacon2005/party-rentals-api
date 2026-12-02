@@ -4,7 +4,7 @@ import type { EventStatus } from "./types";
 const EVENT_STATUS_STYLES: Record<EventStatus, string> = {
   Upcoming: "bg-violet-100 text-violet-600",
   Ongoing: "bg-green-100 text-green-600",
-  Finished: "bg-slate-100 text-slate-500",
+  Completed: "bg-slate-100 text-slate-500",
 };
 
 export function EventStatusBadge({ status }: { status: EventStatus }) {

@@ -4,8 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { connection } from "next/server";
 import { verifyUser } from "@/lib/auth";
 import { getEventBookingTotals } from "@/lib/dashboard";
-
-type EventStatus = "Upcoming" | "Ongoing" | "Completed";
+import { getEventStatus, type EventStatus } from "@/lib/event-status";
 
 type RecentEvent = {
   id: string;
@@ -36,12 +35,6 @@ const dateFmt = new Intl.DateTimeFormat("en-US", {
   timeZone: "Asia/Manila",
 });
 
-function getStatus(start: Date, end: Date, now: Date): EventStatus {
-  if (now < start) return "Upcoming";
-  if (now > end) return "Completed";
-  return "Ongoing";
-}
-
 async function getRecentEvents(): Promise<RecentEvent[]> {
   const [profile, supabase] = await Promise.all([verifyUser(), createClient()]);
   const { data, error } = await supabase.rpc("get_recent_events", {
@@ -70,7 +63,7 @@ async function getRecentEvents(): Promise<RecentEvent[]> {
       bookings: Number(row.bookings),
       guests: totals?.guests ?? 0,
       revenue: totals?.revenue ?? 0,
-      status: getStatus(start, end, now),
+      status: getEventStatus(start, end, now),
       imageUrl: row.image_url ?? undefined,
     };
   });

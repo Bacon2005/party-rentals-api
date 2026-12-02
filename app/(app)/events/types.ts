@@ -1,4 +1,6 @@
-export type EventStatus = "Upcoming" | "Ongoing" | "Finished";
+import type { EventStatus } from "@/lib/event-status";
+
+export type { EventStatus };
 
 // types.ts
 export interface Event {
