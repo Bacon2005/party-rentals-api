@@ -1,8 +1,18 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
+import { Calendar, Lock, Mail, User } from "lucide-react";
 import { useActionState } from "react";
 import { signUp } from "./actions";
 import { DataCollectionConsent } from "@/components/data-collection-consent";
+// 🖼️ Put the neon "I didn't text you, tequila did" photo here
+import SIGNUP_IMAGE from "@/components/assets/images/signup_image.png";
+
+const fieldBox =
+  "flex h-12 items-center gap-3 rounded-xl border border-neutral-700 bg-white/60 px-4 transition focus-within:border-[#6d2ef5] focus-within:ring-2 focus-within:ring-[#6d2ef5]/30";
+const fieldInput =
+  "min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-neutral-400";
+const fieldIcon = "h-5 w-5 shrink-0 text-neutral-400";
 
 export function SignUpForm() {
   const [state, action, pending] = useActionState(signUp, {
@@ -13,115 +23,149 @@ export function SignUpForm() {
   });
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-4xl font-bold">Sign Up</h1>
-      <p className="mt-2 text-neutral-500">
-        Create your own account to get started.
-      </p>
-      <form action={action} className="mt-2 flex w-full flex-col gap-4 sm:w-96">
-        <DataCollectionConsent />
-        <div className="flex flex-col gap-2">
-          <label htmlFor="signup-name" className="font-bold">
-            Name
-          </label>
-          <input
-            id="signup-name"
-            name="name"
-            type="text"
-            defaultValue={state.name}
-            placeholder="Name"
-            autoComplete="off"
-            required
-            className="border px-4 py-2"
-          />
+    <div className="flex w-full flex-col">
+      <div className="mt-6">
+        <h1 className="text-3xl font-bold text-[#0a1f4d] sm:text-4xl">Create Account</h1>
+        <p className="mt-2 text-neutral-700">
+          Create your own account to get started.
+        </p>
+      </div>
+
+      <form action={action} className="mt-6 flex w-full flex-col gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="signup-name" className="text-sm font-bold">
+              Name
+            </label>
+            <div className={fieldBox}>
+              <User aria-hidden="true" className={fieldIcon} />
+              <input
+                id="signup-name"
+                name="name"
+                type="text"
+                defaultValue={state.name}
+                placeholder="Enter Your Name"
+                autoComplete="off"
+                required
+                className={fieldInput}
+              />
+            </div>
+          </div>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="signup-email" className="text-sm font-bold">
+              Email
+            </label>
+            <div className={fieldBox}>
+              <Mail aria-hidden="true" className={fieldIcon} />
+              <input
+                id="signup-email"
+                name="email"
+                type="email"
+                defaultValue={state.email}
+                placeholder="Enter Your Email"
+                autoComplete="off"
+                required
+                className={fieldInput}
+              />
+            </div>
+          </div>
         </div>
+
         <div className="flex flex-col gap-2">
-          <label htmlFor="signup-email" className="font-bold">
-            Email
+          <label htmlFor="dateOfBirth" className="text-sm font-bold">
+            Date of Birth
           </label>
-          <input
-            id="signup-email"
-            name="email"
-            type="email"
-            defaultValue={state.email}
-            placeholder="Email"
-            autoComplete="off"
-            required
-            className="border px-4 py-2"
-          />
+          <div className={fieldBox}>
+            <Calendar aria-hidden="true" className={fieldIcon} />
+            <input
+              id="dateOfBirth"
+              name="dateOfBirth"
+              type="date"
+              required
+              autoComplete="bday"
+              defaultValue={state.dateOfBirth}
+              className={`${fieldInput} [&::-webkit-calendar-picker-indicator]:cursor-pointer`}
+            />
+          </div>
+          <p className="text-xs text-neutral-500">You must be 18 or older.</p>
         </div>
+
         <div className="flex flex-col gap-2">
-          <label htmlFor="dateOfBirth" className="font-bold">
-            Date of birth
-          </label>
-          <input
-            id="dateOfBirth"
-            name="dateOfBirth"
-            type="date"
-            required
-            autoComplete="bday"
-            defaultValue={state.dateOfBirth}
-            className="border px-4 py-2"
-          />
-          <p className="text-sm text-neutral-500">You must be 18 or older.</p>
-        </div>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="signup-password" className="font-bold">
+          <label htmlFor="signup-password" className="text-sm font-bold">
             Password
           </label>
-          <input
-            id="signup-password"
-            name="password"
-            type="password"
-            placeholder="Password, 8 or more characters"
-            autoComplete="new-password"
-            minLength={8}
-            required
-            className="border px-4 py-2"
-          />
+          <div className={fieldBox}>
+            <Lock aria-hidden="true" className={fieldIcon} />
+            <input
+              id="signup-password"
+              name="password"
+              type="password"
+              placeholder="Password 8 or more Characters"
+              autoComplete="new-password"
+              minLength={8}
+              required
+              className={fieldInput}
+            />
+          </div>
         </div>
+
         <div className="flex flex-col gap-2">
-          <label htmlFor="signup-confirm-password" className="font-bold">
+          <label
+            htmlFor="signup-confirm-password"
+            className="text-sm font-bold"
+          >
             Confirm Password
           </label>
-          <input
-            id="signup-confirm-password"
-            name="confirmPassword"
-            type="password"
-            placeholder="Confirm Password"
-            autoComplete="new-password"
-            minLength={8}
-            required
-            className="border px-4 py-2"
-          />
+          <div className={fieldBox}>
+            <Lock aria-hidden="true" className={fieldIcon} />
+            <input
+              id="signup-confirm-password"
+              name="confirmPassword"
+              type="password"
+              placeholder="Confirm Password"
+              autoComplete="new-password"
+              minLength={8}
+              required
+              className={fieldInput}
+            />
+          </div>
         </div>
+
+        <DataCollectionConsent />
+
         {state.message && (
-          <p role="alert" className="text-red-700 dark:text-red-300">
+          <p role="alert" className="text-sm text-red-700 dark:text-red-300">
             {state.message}
           </p>
         )}
+
         <button
           type="submit"
           name="intent"
           value="signup"
           disabled={pending}
-          className="bg-form-button px-4 py-2 text-white disabled:opacity-50 rounded-lg hover:cursor-pointer "
+          className="h-12 rounded-lg bg-[#6d2ef5] px-4 text-sm font-semibold text-white transition hover:cursor-pointer hover:bg-[#5b22d9] disabled:opacity-50"
         >
-          Create a Party Link account
+          {pending ? "Please wait" : "Sign Up"}
         </button>
       </form>
-      <div className="flex items-center my-1">
-        <div className="grow border-t border-gray-300" />
-        <span className="mx-4 text-sm text-gray-500">or</span>
-        <div className="grow border-t border-gray-300" />
-      </div>
-      <Link
-        href="/login"
-        scroll={false}
-        className="rounded-lg border border-neutral-900 dark:border-slate-400 px-4 py-2 text-center"
-      >
-        Login
-      </Link>
+
+      <p className="mt-6 text-center text-sm">
+        Already have an account?{" "}
+        <Link
+          href="/login"
+          scroll={false}
+          className="font-semibold text-[#6d2ef5] hover:underline"
+        >
+          Log in
+        </Link>
+      </p>
     </div>
+  );
+}
+
+export function SignUpHero() {
+  return (
+    <Image src={SIGNUP_IMAGE} alt="" fill priority sizes="50vw" className="object-cover" />
   );
 }

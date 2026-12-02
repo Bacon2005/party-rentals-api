@@ -55,7 +55,14 @@ try {
   const signupHtml = await signup.text();
   assert.match(signupHtml, /name="dateOfBirth"/);
   assert.match(signupHtml, /name="acceptTerms"/);
+  assert.match(signupHtml, /href="\/privacy#data-collection"/);
+  assert.doesNotMatch(signupHtml, /We collect your name, email and date of birth/);
   assert.match(signupHtml, /autoComplete="new-password"/i);
+  const privacy = await fetch(`${base}/privacy`);
+  assert.equal(privacy.status, 200);
+  const privacyHtml = await privacy.text();
+  assert.match(privacyHtml, /id="data-collection"/);
+  assert.match(privacyHtml, /We collect your name, email and date of birth/);
   const otp = await fetch(
     `${base}/verify-email?email=kyc-test%40example.invalid`,
   );

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import Image from "next/image";
+import partyLinkLogo from "@/components/assets/images/Name.png";
 import { LoginForm } from "./login/login-form";
 import { SignUpForm } from "./sign-up/sign-up-form";
 
@@ -20,40 +21,37 @@ function useHeight<T extends HTMLElement>() {
   return [ref, height] as const;
 }
 
-export function AuthCard() {
-  const pathname = usePathname();
-  const isSignUp = pathname.startsWith("/sign-up");
-
+export function AuthCard({ isSignUp }: { isSignUp: boolean }) {
   const [loginRef, loginH] = useHeight<HTMLDivElement>();
   const [signUpRef, signUpH] = useHeight<HTMLDivElement>();
   const height = isSignUp ? signUpH : loginH;
 
   return (
-    // static card: padding lives here and never changes
-    <div className="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-black/10 dark:ring-white/10">
-      {/* animated wrapper: no padding, only its height changes */}
+    <section className="flex min-h-dvh flex-col justify-center">
       <div
         style={{ height }}
-        className="grid overflow-hidden transition-[height] duration-300 ease-out motion-reduce:transition-none"
+        className="relative grid overflow-hidden transition-[height] duration-300 ease-out motion-reduce:transition-none"
       >
-        <Panel panelRef={loginRef} active={!isSignUp}>
+        <Panel panelRef={loginRef} active={!isSignUp} side="right">
           <LoginForm />
         </Panel>
-        <Panel panelRef={signUpRef} active={isSignUp}>
+        <Panel panelRef={signUpRef} active={isSignUp} side="left">
           <SignUpForm />
         </Panel>
       </div>
-    </div>
+    </section>
   );
 }
 
 function Panel({
   panelRef,
   active,
+  side,
   children,
 }: {
   panelRef: React.Ref<HTMLDivElement>;
   active: boolean;
+  side: "left" | "right";
   children: React.ReactNode;
 }) {
   return (
@@ -61,12 +59,24 @@ function Panel({
       ref={panelRef}
       inert={!active}
       aria-hidden={!active}
-      style={{ transitionDelay: active ? "150ms" : "0ms" }}
-      className={`col-start-1 row-start-1 self-start transition-opacity duration-200 ease-out motion-reduce:transition-none ${
-        active ? "opacity-100" : "pointer-events-none opacity-0"
+      className={`top-0 col-start-1 row-start-1 w-full self-start px-4 py-[clamp(1rem,3dvh,2rem)] transition-opacity duration-200 ease-out motion-reduce:transition-none sm:px-8 lg:w-1/2 ${
+        side === "right" ? "right-0 justify-self-end" : "left-0 justify-self-start"
+      } ${
+        active
+          ? "relative opacity-100 delay-150 lg:delay-[450ms]"
+          : "pointer-events-none absolute opacity-0"
       }`}
     >
-      {children}
+      <div className="mx-auto w-full max-w-md">
+        <Image
+          src={partyLinkLogo}
+          alt="PartyLink"
+          width={290}
+          priority
+          className="h-auto w-56 max-w-full sm:w-[290px]"
+        />
+        {children}
+      </div>
     </div>
   );
 }
