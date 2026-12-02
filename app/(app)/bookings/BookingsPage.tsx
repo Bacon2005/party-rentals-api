@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { decideReservation } from "./actions";
 import type { Booking, BookingEvent, BookingFilterState } from "./types";
 import BookingFilters from "./BookingsFilters";
@@ -9,6 +9,11 @@ import BookingDetails from "./BookingDetails";
 const PAGE_SIZE = 10;
 const pageButton =
   "rounded-md border border-slate-200 px-2 py-1.5 disabled:opacity-50 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800";
+
+type BookingDecision = {
+  booking: Booking;
+  status: "Confirmed" | "Denied";
+};
 
 export default function BookingsPage({
   bookings,
@@ -66,20 +71,36 @@ export default function BookingsPage({
   const selected = pageBookings.find((b) => b.id === selectedId);
 
   const [isPending, startTransition] = useTransition();
+  const [decision, setDecision] = useState<BookingDecision | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const denying = decision?.status === "Denied";
+  const actionLabel = denying ? "Deny booking" : "Send confirmation";
 
-  function decide(b: Booking, decision: "Confirmed" | "Denied") {
-    const verb = decision === "Confirmed" ? "confirm" : "deny";
-    if (
-      !window.confirm(
-        `Are you sure you want to ${verb} this reservation? This can't be undone.`,
-      )
-    )
-      return;
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (decision && dialog && !dialog.open) dialog.showModal();
+  }, [decision]);
+
+  function requestDecision(booking: Booking, status: BookingDecision["status"]) {
+    setError(null);
+    setDecision({ booking, status });
+  }
+
+  function submitDecision() {
+    if (!decision || isPending) return;
     setError(null);
     startTransition(async () => {
-      const res = await decideReservation(b.reservationId, decision);
-      if (!res.ok) setError(res.error ?? "Something went wrong.");
+      try {
+        const result = await decideReservation(
+          decision.booking.reservationId,
+          decision.status,
+        );
+        if (result.ok) dialogRef.current?.close();
+        else setError(result.error ?? "Something went wrong.");
+      } catch {
+        setError("Could not finish the request. Refresh to check the booking status.");
+      }
     });
   }
 
@@ -140,18 +161,70 @@ export default function BookingsPage({
         </section>
 
         {selected && (
-          <div className="space-y-2">
-            <BookingDetails
-              booking={selected}
-              busy={isPending}
-              onClose={() => setSelectedId(undefined)}
-              onSendConfirmation={(b) => decide(b, "Confirmed")}
-              onCancel={(b) => decide(b, "Denied")}
-            />
-            {error && <p className="text-xs text-red-600 dark:text-red-300">{error}</p>}
-          </div>
+          <BookingDetails
+            booking={selected}
+            busy={isPending}
+            onClose={() => setSelectedId(undefined)}
+            onSendConfirmation={(b) => requestDecision(b, "Confirmed")}
+            onCancel={(b) => requestDecision(b, "Denied")}
+          />
         )}
       </div>
+
+      <dialog
+        ref={dialogRef}
+        aria-labelledby="booking-decision-title"
+        aria-describedby="booking-decision-description"
+        onClose={() => setDecision(null)}
+        onCancel={(event) => {
+          if (isPending) event.preventDefault();
+        }}
+        onClick={(event) => {
+          if (!isPending && event.target === event.currentTarget) {
+            event.currentTarget.close();
+          }
+        }}
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-border-color bg-cards p-0 shadow-xl backdrop:bg-black/50"
+      >
+        <div className="p-5 sm:p-6">
+          <h2 id="booking-decision-title" className="text-lg font-semibold text-dashboard">
+            {actionLabel}?
+          </h2>
+          <p id="booking-decision-description" className="mt-2 text-sm text-dashboard-text">
+            {denying ? "Deny" : "Confirm"} the booking for{" "}
+            <strong className="text-dashboard">{decision?.booking.name}</strong> at{" "}
+            <strong className="text-dashboard">{decision?.booking.event}</strong>.
+            This can&apos;t be undone.
+          </p>
+
+          {error && (
+            <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-300">
+              {error}
+            </p>
+          )}
+
+          <div className="mt-6 flex flex-wrap justify-end gap-3">
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={() => dialogRef.current?.close()}
+              className="rounded-md border border-border-color px-4 py-2 text-sm font-medium text-dashboard hover:bg-slate-50 disabled:opacity-60"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={submitDecision}
+              className={`rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-60 ${
+                denying ? "bg-red-600 hover:bg-red-700" : "bg-violet-600 hover:bg-violet-700"
+              }`}
+            >
+              {isPending ? (denying ? "Denying…" : "Sending…") : actionLabel}
+            </button>
+          </div>
+        </div>
+      </dialog>
     </div>
   );
 }
