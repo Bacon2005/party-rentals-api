@@ -11,7 +11,7 @@ interface Props {
 export default function StatCard({ icon, label, value, change }: Props) {
   return (
     <div className="flex items-center gap-4 rounded-xl bg-cards border border-border-color p-5">
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-violet-100 text-violet-600">
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-violet-100 dark:bg-violet-950 text-violet-600 dark:text-violet-300">
         {icon}
       </div>
       <div>
@@ -22,8 +22,8 @@ export default function StatCard({ icon, label, value, change }: Props) {
             change === null
               ? "text-slate-400"
               : change >= 0
-                ? "text-green-600"
-                : "text-red-600"
+                ? "text-green-600 dark:text-green-300"
+                : "text-red-600 dark:text-red-300"
           }`}
         >
           {change === null

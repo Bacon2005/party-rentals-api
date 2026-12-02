@@ -13,7 +13,7 @@ interface Props {
 
 const th =
   "bg-slate-100 px-2 py-2.5 text-left text-[11px] font-medium text-slate-500 first:rounded-l-lg last:rounded-r-lg";
-const td = "bg-white border-border-color px-2 py-2.5 text-xs text-slate-900";
+const td = "border-border-color px-2 py-2.5 text-xs text-slate-900";
 
 const HEADERS = [
   "Event",
@@ -99,7 +99,7 @@ export default function EventsTable({ events, selectedId, onSelect }: Props) {
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => onSelect(e.id)}
-                      className="rounded-md bg-violet-100 px-3 py-1.5 text-xs font-medium text-violet-600 hover:bg-violet-200"
+                      className="rounded-md bg-violet-100 dark:bg-violet-950 px-3 py-1.5 text-xs font-medium text-violet-600 dark:text-violet-300 hover:bg-violet-200 dark:hover:bg-violet-900"
                     >
                       View
                     </button>

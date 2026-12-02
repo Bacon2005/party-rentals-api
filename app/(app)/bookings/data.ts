@@ -1,4 +1,4 @@
-import { and, eq, gt, ne, not, sql } from "drizzle-orm";
+import { and, eq, gte, ne, not, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   reservation,
@@ -12,7 +12,7 @@ import {
 } from "@/db/schema";
 import { tableHoldExpired } from "@/lib/table-holds";
 
-// Lists bookings for this host's upcoming events with guest and payment details.
+// Lists bookings for this host's upcoming and ongoing events with guest and payment details.
 export async function getReservations(hostId: string) {
   const result = await db
     .select({
@@ -22,6 +22,7 @@ export async function getReservations(hostId: string) {
       status: reservation.status,
       bookingDate: reservation.reservedAt,
 
+      eventId: event.eventId,
       eventName: event.eventName,
       tableCapacity: eventTable.capacity,
       tableGuestCount: sql<number>`
@@ -69,10 +70,19 @@ export async function getReservations(hostId: string) {
     )
     .where(and(
       eq(event.hostId, hostId),
-      gt(event.startTime, new Date()),
+      gte(event.endTime, new Date()),
       ne(reservation.status, "Cancelled"),
       not(tableHoldExpired),
     ));
 
   return result;
+}
+
+export async function getBookingEvent(hostId: string, eventId: string) {
+  const [bookingEvent] = await db
+    .select({ id: event.eventId, name: event.eventName })
+    .from(event)
+    .where(and(eq(event.hostId, hostId), eq(event.eventId, eventId)));
+
+  return bookingEvent;
 }

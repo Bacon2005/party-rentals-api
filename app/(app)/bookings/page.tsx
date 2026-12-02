@@ -1,26 +1,40 @@
 // app/(app)/bookings/page.tsx
-import { getReservations } from "./data";
+import { getBookingEvent, getReservations } from "./data";
 import { toBookings } from "./toBookings";
 import BookingsPage from "./BookingsPage";
 import { verifyUser } from "@/lib/auth";
+import { idSchema } from "@/lib/event-dto";
 import { Suspense } from "react";
 import { BookingsSkeleton } from "@/components/Skeletons";
 import { connection } from "next/server";
 
-export default function Page() {
+type Props = { searchParams: Promise<{ event?: string | string[] }> };
+
+export default function Page({ searchParams }: Props) {
   return (
     <Suspense fallback={<BookingsSkeleton />}>
-      <BookingsContent />
+      <BookingsContent searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function BookingsContent() {
+async function BookingsContent({ searchParams }: Props) {
   await connection();
   // Gets the signed-in user's profile, redirects to /login if there isn't one
   const profile = await verifyUser();
   // Returns reservations for this host's events
-  const reservations = await getReservations(profile.id);
+  const { event } = await searchParams;
+  const eventId = idSchema.safeParse(event).data;
+  const [reservations, initialEvent] = await Promise.all([
+    getReservations(profile.id),
+    eventId ? getBookingEvent(profile.id, eventId) : undefined,
+  ]);
 
-  return <BookingsPage bookings={toBookings(reservations)} />;
+  return (
+    <BookingsPage
+      key={initialEvent?.id}
+      bookings={toBookings(reservations)}
+      initialEvent={initialEvent}
+    />
+  );
 }

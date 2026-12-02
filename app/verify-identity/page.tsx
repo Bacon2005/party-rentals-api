@@ -24,7 +24,7 @@ async function Content() {
         <>
           <p>Your ID review is complete.</p>
           {profile.tier === "verified_guest" && (
-            <Link href="/become-host" className="block text-active underline">
+            <Link href="/become-host" className="block text-primary underline">
               Become a host
             </Link>
           )}

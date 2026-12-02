@@ -28,7 +28,7 @@ async function GuestListContent({ params }: Props) {
         <a
           href={`${guestListUrl}?format=xlsx`}
           download
-          className="inline-flex items-center gap-2 rounded-lg border border-violet-200 bg-cards px-4 py-2 text-sm font-medium text-violet-700 hover:bg-violet-50"
+          className="inline-flex items-center gap-2 rounded-lg border border-violet-200 dark:border-violet-800 bg-cards px-4 py-2 text-sm font-medium text-violet-700 dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-950"
         >
           <Download className="size-4" aria-hidden="true" />
           Download Excel

@@ -47,7 +47,7 @@ export function UserDropdown({ name, role, avatarUrl }: Props) {
         aria-expanded={open}
         className="flex items-center gap-3 rounded-lg p-1 pr-2 hover:bg-neutral-100"
       >
-        <div className="grid size-10 place-items-center overflow-hidden rounded-full bg-violet-100 font-semibold text-violet-700">
+        <div className="grid size-10 place-items-center overflow-hidden rounded-full bg-violet-100 dark:bg-violet-950 font-semibold text-violet-700 dark:text-violet-300">
           {avatarUrl ? (
             <Image
               src={avatarUrl}
@@ -100,7 +100,7 @@ export function UserDropdown({ name, role, avatarUrl }: Props) {
             <button
               type="submit"
               role="menuitem"
-              className={`${itemClass} text-red-600 hover:bg-red-50`}
+              className={`${itemClass} text-red-600 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950`}
             >
               <LogOut className="size-4" />
               Sign out

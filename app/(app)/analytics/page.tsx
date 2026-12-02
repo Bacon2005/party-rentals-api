@@ -2,6 +2,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { Ticket, Users, Wallet } from "lucide-react";
+import { AnalyticsSkeleton } from "@/components/Skeletons";
 import { verifyUser } from "@/lib/auth";
 import { getAnalytics, getFilterOptions, parseFilters } from "./data";
 import AnalyticsFilters from "./AnalyticsFilter";
@@ -69,7 +70,7 @@ async function AnalyticsContent({ searchParams }: Props) {
 
 export default function Page({ searchParams }: Props) {
   return (
-    <Suspense fallback={<p>Loading...</p>}>
+    <Suspense fallback={<AnalyticsSkeleton />}>
       <AnalyticsContent searchParams={searchParams} />
     </Suspense>
   );

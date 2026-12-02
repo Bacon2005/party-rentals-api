@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState, useTransition } from "react";
 import { decideReservation } from "./actions";
-import type { Booking, BookingFilterState } from "./types";
+import type { Booking, BookingEvent, BookingFilterState } from "./types";
 import BookingFilters from "./BookingsFilters";
 import BookingsTable from "./BookingsTable";
 import BookingDetails from "./BookingDetails";
@@ -10,24 +10,32 @@ const PAGE_SIZE = 10;
 const pageButton =
   "rounded-md border border-slate-200 px-2 py-1.5 disabled:opacity-50 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800";
 
-export default function BookingsPage({ bookings }: { bookings: Booking[] }) {
+export default function BookingsPage({
+  bookings,
+  initialEvent,
+}: {
+  bookings: Booking[];
+  initialEvent?: BookingEvent;
+}) {
   const [filters, setFilters] = useState<BookingFilterState>({
     search: "",
-    event: "",
+    event: initialEvent?.id ?? "",
     type: "",
     status: "",
   });
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string | undefined>(
-    bookings[0]?.id,
+    bookings.find((booking) => !initialEvent || booking.eventId === initialEvent.id)?.id,
   );
 
-  const events = useMemo(
-    // Build a list of unique event names. React reuses this list
-    // until the bookings array changes.
-    () => [...new Set(bookings.map((b) => b.event))],
-    [bookings],
-  );
+  const events = useMemo(() => {
+    const byId = new Map<string, BookingEvent>();
+    for (const booking of bookings) {
+      byId.set(booking.eventId, { id: booking.eventId, name: booking.event });
+    }
+    if (initialEvent) byId.set(initialEvent.id, initialEvent);
+    return [...byId.values()];
+  }, [bookings, initialEvent]);
   const types = useMemo(
     // Build a list of unique booking types. React reuses this list
     // until the bookings array changes.
@@ -45,7 +53,7 @@ export default function BookingsPage({ bookings }: { bookings: Booking[] }) {
           `${b.name} ${b.email} ${b.event} ${b.id}`
             .toLowerCase()
             .includes(q)) &&
-        (!filters.event || b.event === filters.event) &&
+        (!filters.event || b.eventId === filters.event) &&
         (!filters.type || b.type === filters.type) &&
         (!filters.status || b.status === filters.status),
     );
@@ -140,7 +148,7 @@ export default function BookingsPage({ bookings }: { bookings: Booking[] }) {
               onSendConfirmation={(b) => decide(b, "Confirmed")}
               onCancel={(b) => decide(b, "Denied")}
             />
-            {error && <p className="text-xs text-red-600">{error}</p>}
+            {error && <p className="text-xs text-red-600 dark:text-red-300">{error}</p>}
           </div>
         )}
       </div>

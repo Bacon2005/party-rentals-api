@@ -56,7 +56,7 @@ export default function DangerZone() {
       <button
         type="button"
         onClick={openDialog}
-        className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-md border border-red-300 bg-red-50 text-sm font-medium text-red-600 transition hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-red-500"
+        className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-md border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950 text-sm font-medium text-red-600 dark:text-red-300 transition hover:bg-red-100 dark:hover:bg-red-900 focus-visible:outline-2 focus-visible:outline-red-500"
       >
         <Trash2 className="h-4 w-4" aria-hidden />
         Delete Account
@@ -78,7 +78,7 @@ export default function DangerZone() {
         ].join(" ")}
       >
         <form action={formAction} className="p-6">
-          <h3 id="delete-title" className="text-lg font-semibold text-black">
+          <h3 id="delete-title" className="text-lg font-semibold text-dashboard">
             Delete your account?
           </h3>
           <p id="delete-desc" className="mt-2 text-sm text-dashboard-text">
@@ -87,7 +87,7 @@ export default function DangerZone() {
           </p>
 
           {state && !state.ok && (
-            <p role="alert" className="mt-3 text-sm text-red-600">
+            <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-300">
               {state.message}
             </p>
           )}
@@ -97,7 +97,7 @@ export default function DangerZone() {
               type="button"
               disabled={pending}
               onClick={closeDialog}
-              className="h-10 rounded-md border border-border-color px-4 text-sm font-medium text-black hover:bg-slate-50 disabled:opacity-60"
+              className="h-10 rounded-md border border-border-color px-4 text-sm font-medium text-dashboard hover:bg-slate-50 disabled:opacity-60"
             >
               Cancel
             </button>

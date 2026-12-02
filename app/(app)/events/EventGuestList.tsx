@@ -41,7 +41,7 @@ function TicketArrival({ guest, url }: { guest: EventGuest; url: string }) {
         <option value="true">{arrivalLabel(true)}</option>
       </select>
       {error && (
-        <p role="alert" className="mt-1 text-xs text-red-700">
+        <p role="alert" className="mt-1 text-xs text-red-700 dark:text-red-300">
           Could not save arrival. Try again.
         </p>
       )}
@@ -87,7 +87,7 @@ export default function EventGuestList({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 dark:divide-border-color">
               {guests.map((guest) => (
                 <tr key={guest.id} className="align-top">
                   <td className="px-3 py-3">

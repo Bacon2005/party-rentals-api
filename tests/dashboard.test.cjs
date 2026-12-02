@@ -58,7 +58,11 @@ function fixture(t) {
     return timestamp.slice(0, 7);
   });
   sqlite.exec(`
-    create table event (event_id text primary key, host_id text, total_earned numeric, created_at text);
+    create table event (
+      event_id text primary key, host_id text, total_earned numeric, created_at text,
+      event_name text, location text, "eventImage" text, map text, status text,
+      start_time text, end_time text
+    );
     create table event_ticket (ticket_id text primary key, event_id text, ticket_price numeric);
     create table event_table (table_id text primary key, event_id text, table_price numeric, capacity integer);
     create table reservation (reservation_id text primary key, attendee_id text, status text, reserved_at text);
@@ -147,8 +151,8 @@ test("per-event totals count confirmed tickets and table buyers plus saved guest
   assert.deepEqual(
     new Map(rows.map((row) => [row.eventId, row])),
     new Map([
-      ["event-a", { eventId: "event-a", revenue: 1601, guests: 7 }],
-      ["event-b", { eventId: "event-b", revenue: 109.5, guests: 3 }],
+      ["event-a", { eventId: "event-a", bookings: 3, revenue: 1601, guests: 7 }],
+      ["event-b", { eventId: "event-b", bookings: 2, revenue: 109.5, guests: 3 }],
     ]),
   );
 });
@@ -242,63 +246,98 @@ test("denying a booking earns nothing and another host cannot confirm it", async
   assert.equal(await dashboard.getTotalRevenue("host-a"), 1710.5);
 });
 
-test("summary cards compare Manila months and display up, down, flat, and new activity", async (t) => {
+test("summary cards show current Manila month totals and previous-month comparisons", async (t) => {
   const { sqlite, mocks, dashboard } = fixture(t);
   const { renderToStaticMarkup } = require("react-dom/server");
   t.mock.timers.enable({ apis: ["Date"], now: new Date("2026-12-31T16:01:00.000Z") });
   sqlite.exec(`
-    update event set created_at = '2026-11-30T15:59:59.999Z';
+    update event set created_at = '2026-12-31T15:59:59.999Z';
     update event set created_at = '2026-12-31T16:00:00.000Z' where event_id = 'event-a';
     update event set created_at = '2026-12-31T16:01:00.001Z' where event_id = 'event-empty';
-    update event set created_at = '2026-12-31T15:59:59.999Z' where event_id = 'event-other';
+    update event set created_at = '2026-12-31T16:00:00.000Z' where event_id = 'event-other';
     update reservation set reserved_at = '2026-12-31T16:00:00.000Z';
-    update reservation set reserved_at = '2026-11-30T16:00:00.000Z' where reservation_id = 'confirmed';
+    update reservation set reserved_at = '2026-12-31T16:01:00.000Z' where reservation_id = 'free';
     update reservation set reserved_at = '2026-12-31T15:59:59.999Z' where reservation_id = 'shared';
     insert into reservation values
       ('older', 'old-guest', 'Confirmed', '2026-11-30T15:59:59.999Z'),
       ('future', 'future-guest', 'Confirmed', '2026-12-31T16:01:00.001Z');
     insert into reservation_item values
       ('older-item', 'older', 'ticket-a', null, 'ticket', 25),
-      ('future-item', 'future', 'ticket-a', null, 'ticket', 30);
-    update reservation_item set unit_price = 90 where reservation_item_id = 'item-1';
-    update reservation_item set unit_price = 500 where reservation_item_id = 'item-2';
-    update reservation_item set unit_price = 1100 where reservation_item_id = 'item-3';
-    update reservation_item set unit_price = 100 where reservation_item_id = 'item-4';
+      ('future-item', 'future', 'ticket-a', null, 'ticket', 30),
+      ('previous-table', 'shared', null, 'table-a', 'table', 0);
+    insert into table_reservation_guests values
+      ('previous-table', '["Guest 1","Guest 2","Guest 3","Guest 4","Guest 5","Guest 6","Guest 7","Guest 8","Guest 9"]');
+    update reservation_item set unit_price = 850.25 where reservation_item_id = 'item-9';
   `);
 
-  assert.deepEqual(await dashboard.getMonthlySummaryChanges("host-a"), {
-    events: null,
-    bookings: 0,
-    guests: -0.6,
-    revenue: 1,
+  assert.deepEqual(await dashboard.getMonthlySummary("host-a"), {
+    totals: { events: 1, bookings: 3, guests: 5, revenue: 1700.5 },
+    changes: { events: 0, bookings: 2, guests: -0.5, revenue: 1 },
   });
-  assert.deepEqual(await dashboard.getMonthlySummaryChanges("no-events"), {
-    events: 0,
-    bookings: 0,
-    guests: 0,
-    revenue: 0,
+  assert.deepEqual(await dashboard.getMonthlySummary("host-b"), {
+    totals: { events: 1, bookings: 1, guests: 1, revenue: 1000 },
+    changes: { events: null, bookings: 0, guests: 0, revenue: 1 },
+  });
+  assert.deepEqual(await dashboard.getMonthlySummary("no-events"), {
+    totals: { events: 0, bookings: 0, guests: 0, revenue: 0 },
+    changes: { events: 0, bookings: 0, guests: 0, revenue: 0 },
   });
 
+  let hostId = "host-a";
   const { SummaryTotal } = loadTs("app/(app)/dashboard/summary-total.tsx", {
     ...mocks,
     "@/lib/dashboard": dashboard,
-    "@/lib/auth": { verifyUser: async () => ({ id: "host-a" }) },
+    "@/lib/auth": { verifyUser: async () => ({ id: hostId }) },
     "next/server": { connection: async () => {} },
   });
   const summary = renderToStaticMarkup(await SummaryTotal());
+  assert.match(summary, /January 2027 totals<\/h2>/);
+  assert.match(summary, /Total Events<\/h3><p\b[^>]*>1<\/p>/);
+  assert.match(summary, /Total Bookings<\/h3><p\b[^>]*>3<\/p>/);
+  assert.match(summary, /Total Guests<\/h3><p\b[^>]*>5<\/p>/);
+  assert.match(summary, /Total Revenue<\/h3><p\b[^>]*>\u20B11,700\.50<\/p>/);
   const card = (title) =>
-    summary.match(new RegExp(`>${title}</h2>[\\s\\S]*?</span></div>`))?.[0] ?? "";
-  assert.match(card("Total Events"), />New<\/span><span[^>]*>this month<\/span>/);
-  assert.match(card("Total Bookings"), />0%<\/span>/);
-  assert.doesNotMatch(card("Total Bookings"), /lucide-arrow/);
-  assert.match(card("Total Guests"), /lucide-arrow-down-right[\s\S]*>-60%<\/span>/);
-  assert.match(card("Total Revenue"), /lucide-arrow-up-right[\s\S]*>\+100%<\/span>/);
+    summary.match(new RegExp(`>${title}</h3>[\\s\\S]*?</span></div>`))?.[0] ?? "";
+  assert.match(card("Total Events"), />0%<\/span><span[^>]*>vs\. previous month<\/span>/);
+  assert.match(card("Total Bookings"), /lucide-arrow-up-right[\s\S]*>\+200%<\/span>/);
+  assert.match(card("Total Guests"), /lucide-arrow-down-right[\s\S]*>-50%<\/span>/);
+  assert.match(card("Total Revenue"), />\+100%<\/span>/);
+
+  hostId = "host-b";
+  const newActivity = renderToStaticMarkup(await SummaryTotal());
+  assert.match(newActivity, /Total Events<\/h3>[\s\S]*?>New<\/span><span[^>]*>this month<\/span>/);
 });
 
 test("dashboard cards render actual guest totals and confirmed revenue with centavos", async (t) => {
-  const { mocks, dashboard } = fixture(t);
+  const { sqlite, mocks, dashboard } = fixture(t);
   const React = require("react");
   const { renderToStaticMarkup } = require("react-dom/server");
+  t.mock.timers.enable({ apis: ["Date"], now: new Date("2026-12-02T00:00:00.000Z") });
+  sqlite.exec(`
+    update event set created_at = '2026-12-01T00:00:00.000Z';
+    update reservation set reserved_at = '2026-12-01T00:00:00.000Z';
+    update event
+      set event_name = 'Ongoing event', status = 'published',
+        start_time = '2026-12-01T10:00:00.000Z', end_time = '2026-12-02T10:00:00.000Z'
+      where event_id = 'event-a';
+    update event
+      set event_name = 'Upcoming event', status = 'published',
+        start_time = '2026-12-03T10:00:00.000Z', end_time = '2026-12-03T12:00:00.000Z'
+      where event_id = 'event-empty';
+    update event
+      set event_name = 'Another host event', status = 'published',
+        start_time = '2026-12-03T10:00:00.000Z', end_time = '2026-12-03T12:00:00.000Z'
+      where event_id = 'event-other';
+    update event
+      set event_name = 'Draft event', status = 'draft',
+        start_time = '2026-12-03T10:00:00.000Z', end_time = '2026-12-03T12:00:00.000Z'
+      where event_id = 'event-b';
+    with finished(id) as (values ('done-1'), ('done-2'), ('done-3'), ('done-4'), ('done-5'))
+    insert into event (event_id, host_id, created_at, event_name, status, start_time, end_time)
+      select id, 'host-a', '2026-12-01T12:00:00.000Z', 'Finished event', 'published',
+        '2026-12-01T14:00:00.000Z', '2026-12-01T16:00:00.000Z'
+      from finished;
+  `);
   const boundaries = {
     ...mocks,
     "@/lib/dashboard": dashboard,
@@ -306,33 +345,6 @@ test("dashboard cards render actual guest totals and confirmed revenue with cent
     "next/server": { connection: async () => {} },
     "next/link": ({ href, children, ...props }) =>
       React.createElement("a", { ...props, href }, children),
-    "@/lib/supabase/server": {
-      createClient: async () => ({
-        rpc: async () => ({
-          error: null,
-          data: [
-            {
-              event_id: "event-a",
-              event_name: "Confirmed event",
-              start_time: "2026-12-01T10:00:00Z",
-              end_time: "2026-12-01T12:00:00Z",
-              bookings: 3,
-              guests: 23,
-              total_earned: 888888,
-            },
-            {
-              event_id: "event-empty",
-              event_name: "Empty event",
-              start_time: "2026-12-01T10:00:00Z",
-              end_time: "2026-12-01T12:00:00Z",
-              bookings: 0,
-              guests: 0,
-              total_earned: 555555,
-            },
-          ],
-        }),
-      }),
-    },
   };
   const { SummaryTotal } = loadTs(
     "app/(app)/dashboard/summary-total.tsx",
@@ -340,17 +352,69 @@ test("dashboard cards render actual guest totals and confirmed revenue with cent
   );
   const summary = renderToStaticMarkup(await SummaryTotal());
   assert.ok(summary.includes("₱1,710.50"));
-  assert.match(summary, /Total Guests<\/h2><p\b[^>]*>6<\/p>/);
+  assert.match(summary, /Total Guests<\/h3><p\b[^>]*>6<\/p>/);
   const { RecentEvents } = loadTs(
     "app/(app)/dashboard/recent-events.tsx",
     boundaries,
   );
   const recent = renderToStaticMarkup(await RecentEvents());
-  const confirmedRow = recent.match(/Confirmed event<\/span>[\s\S]*?<\/tr>/)?.[0] ?? "";
-  assert.match(confirmedRow, />3<\/td><td\b[^>]*>7<\/td>/);
-  assert.ok(confirmedRow.includes("₱1,601.00"));
+  const ongoingRow = recent.match(/Ongoing event<\/span>[\s\S]*?<\/tr>/)?.[0] ?? "";
+  assert.match(ongoingRow, />3<\/td><td\b[^>]*>7<\/td>/);
+  assert.ok(ongoingRow.includes("₱1,601.00"));
+  assert.match(ongoingRow, />Ongoing<\/span>/);
+  assert.match(ongoingRow, /href="\/events\?event=event-a"/);
+  assert.match(ongoingRow, /href="\/bookings\?event=event-a"/);
+  assert.match(recent, /Upcoming event<\/span>[\s\S]*?>Upcoming<\/span>/);
   assert.ok(recent.includes("₱0.00"));
-  assert.ok(!recent.includes("888,888"));
+  assert.doesNotMatch(recent, /Finished event|Another host event|Draft event/);
+});
+
+test("dashboard links open the requested event and preselect its booking filter", async () => {
+  const { renderToStaticMarkup } = require("react-dom/server");
+  const firstId = "2d44c5b4-ee25-4cb1-90ad-418392eacf56";
+  const selectedId = "3d44c5b4-ee25-4cb1-90ad-418392eacf56";
+  const sameName = "Night Market";
+  const request = { searchParams: Promise.resolve({ event: selectedId }) };
+  const mocks = {
+    "@/lib/auth": { verifyUser: async () => ({ id: "host-a" }) },
+    "next/server": { connection: async () => {} },
+  };
+
+  const eventsPage = loadTs("app/(app)/events/page.tsx", {
+    ...mocks,
+    "./data": { getHostEvents: async () => [
+      { id: firstId, name: "First event" },
+      { id: selectedId, name: "Selected event" },
+    ] },
+    "./EventTable": () => null,
+    "./EventDetails": ({ event }) => event.name,
+  }).default;
+  const eventsContent = eventsPage(request).props.children;
+  const eventsHtml = renderToStaticMarkup(await eventsContent.type(eventsContent.props));
+  assert.match(eventsHtml, /Selected event/);
+
+  const bookingsPage = loadTs("app/(app)/bookings/page.tsx", {
+    ...mocks,
+    "./data": {
+      getBookingEvent: async (hostId, eventId) => {
+        assert.equal(hostId, "host-a");
+        assert.equal(eventId, selectedId);
+        return { id: selectedId, name: sameName };
+      },
+      getReservations: async () => [
+        { reservationId: "first", eventId: firstId, eventName: sameName, guestName: "Other guest" },
+        { reservationId: "selected", eventId: selectedId, eventName: sameName, guestName: "Selected guest" },
+      ],
+    },
+    "./actions": { decideReservation: async () => ({ ok: true }) },
+    "./BookingsTable": ({ bookings }) => bookings.map((booking) => booking.name).join(", "),
+    "./BookingDetails": ({ booking }) => `Details for ${booking.name}`,
+  }).default;
+  const bookingsContent = bookingsPage(request).props.children;
+  const bookingsHtml = renderToStaticMarkup(await bookingsContent.type(bookingsContent.props));
+  assert.match(bookingsHtml, new RegExp(`<option value="${selectedId}" selected="">${sameName}</option>`));
+  assert.match(bookingsHtml, /Details for Selected guest/);
+  assert.doesNotMatch(bookingsHtml, /Other guest/);
 });
 
 test("the guest workbook merges the event title and adds dropdowns only to ticket rows", async () => {

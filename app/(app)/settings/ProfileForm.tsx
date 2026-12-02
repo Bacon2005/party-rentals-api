@@ -98,7 +98,7 @@ export default function ProfileForm({
                   className="h-full w-full rounded-full object-cover"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center rounded-full bg-form-button/10 text-2xl font-semibold text-form-button">
+                <div className="flex h-full w-full items-center justify-center rounded-full bg-form-button/10 text-2xl font-semibold text-primary">
                   {(name || email).charAt(0).toUpperCase()}
                 </div>
               )}
@@ -138,7 +138,7 @@ export default function ProfileForm({
                 defaultValue={name}
                 autoComplete="name"
                 aria-invalid={!!errors.name}
-                className={`${inputClass} bg-cards text-dashboard-text`}
+                className={inputClass}
               />
               {errors.name && <p className={errorTextClass}>{errors.name}</p>}
             </div>
@@ -153,7 +153,7 @@ export default function ProfileForm({
                 value={email}
                 readOnly
                 disabled
-                className={`${inputClass} bg-cards text-dashboard-text`}
+                className={inputClass}
               />
             </div>
 
@@ -170,7 +170,7 @@ export default function ProfileForm({
                 placeholder="+63 917 123 4567"
                 autoComplete="tel"
                 aria-invalid={!!errors.phone}
-                className={`${inputClass} bg-cards text-dashboard-text`}
+                className={inputClass}
               />
               {errors.phone && <p className={errorTextClass}>{errors.phone}</p>}
             </div>
@@ -185,7 +185,7 @@ export default function ProfileForm({
                 defaultValue={hostName ?? ""}
                 aria-invalid={!!errors.hostName}
                 aria-describedby="hostName-hint"
-                className={`${inputClass} bg-cards text-dashboard-text`}
+                className={inputClass}
               />
               <p
                 id="hostName-hint"
@@ -205,7 +205,7 @@ export default function ProfileForm({
             <p
               role="status"
               aria-live="polite"
-              className={`text-sm ${state.ok ? "text-green-600" : "text-red-600"}`}
+              className={`text-sm ${state.ok ? "text-green-600 dark:text-green-300" : "text-red-600 dark:text-red-300"}`}
             >
               {state.message}
             </p>

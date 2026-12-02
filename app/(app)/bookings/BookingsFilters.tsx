@@ -1,10 +1,10 @@
 import { Calendar, Plus, Search } from "lucide-react";
-import type { BookingFilterState } from "./types";
+import type { BookingEvent, BookingFilterState } from "./types";
 
 interface Props {
   filters: BookingFilterState;
   onChange: (next: BookingFilterState) => void;
-  events: string[];
+  events: BookingEvent[];
   types: string[];
   onAdd?: () => void;
 }
@@ -80,8 +80,10 @@ export default function BookingFilters({
           onChange={(event) => set({ event })}
         >
           <option value="">All Events</option>
-          {events.map((e) => (
-            <option key={e}>{e}</option>
+          {events.map((event) => (
+            <option key={event.id} value={event.id}>
+              {event.name}
+            </option>
           ))}
         </Select>
         <Select

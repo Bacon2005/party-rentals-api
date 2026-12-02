@@ -5,14 +5,18 @@ import EventFilters from "./EventFilters";
 import EventsTable from "./EventTable";
 import EventDetails from "./EventDetails";
 
-export default function EventsPage({ events }: { events: Event[] }) {
+export default function EventsPage({
+  events,
+  initialSelectedId = events[0]?.id,
+}: {
+  events: Event[];
+  initialSelectedId?: string;
+}) {
   const [filters, setFilters] = useState<EventFilterState>({
     search: "",
     status: "",
   });
-  const [selectedId, setSelectedId] = useState<string | undefined>(
-    events[0]?.id,
-  );
+  const [selectedId, setSelectedId] = useState<string | undefined>(initialSelectedId);
 
   const filtered = useMemo(() => {
     // Filter events using the search text and the selected status.

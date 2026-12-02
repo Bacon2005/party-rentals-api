@@ -2,8 +2,8 @@
 import type { EventStatus } from "./types";
 
 const EVENT_STATUS_STYLES: Record<EventStatus, string> = {
-  Upcoming: "bg-violet-100 text-violet-600",
-  Ongoing: "bg-green-100 text-green-600",
+  Upcoming: "bg-violet-100 dark:bg-violet-950 text-violet-600 dark:text-violet-300",
+  Ongoing: "bg-green-100 dark:bg-green-950 text-green-600 dark:text-green-300",
   Finished: "bg-slate-100 text-slate-500",
 };
 

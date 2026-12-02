@@ -31,9 +31,9 @@ export function SummaryBox({
   const TrendIcon = direction > 0 ? ArrowUpRight : ArrowDownRight;
   const trendColor =
     direction > 0
-      ? "bg-[#E3F8EC] text-[#16A34A]"
+      ? "bg-[#E3F8EC] dark:bg-green-950 text-[#16A34A] dark:text-green-300"
       : direction < 0
-        ? "bg-[#FDE8E8] text-[#DC2626]"
+        ? "bg-[#FDE8E8] dark:bg-red-950 text-[#DC2626] dark:text-red-300"
         : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300";
 
   return (
@@ -45,7 +45,7 @@ export function SummaryBox({
       </div>
 
       <div className="min-w-0">
-        <h2 className="text-sm text-[#6B7AA8]">{title}</h2>
+        <h3 className="text-sm text-[#6B7AA8] dark:text-dashboard-text">{title}</h3>
         <p className="truncate text-3xl font-bold leading-tight text-foreground">
           {stat}
         </p>
@@ -56,7 +56,7 @@ export function SummaryBox({
             {direction !== 0 && <TrendIcon size={12} aria-hidden="true" />}
             {change === null ? "New" : percent.format(change)}
           </span>
-          <span className="text-[#6B7AA8]">
+          <span className="text-[#6B7AA8] dark:text-dashboard-text">
             {change === null ? "this month" : "vs. previous month"}
           </span>
         </div>
