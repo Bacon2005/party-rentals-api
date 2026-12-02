@@ -4,7 +4,10 @@ export default function Page() {
   return (
     <VerificationCard>
       <h1 className="text-3xl font-bold">Privacy — project placeholder</h1>
-      <p>Version 2026-01. {COLLECTION_NOTICE}</p>
+      <section id="data-collection" className="space-y-2">
+        <h2 className="text-lg font-semibold">Data collection notice</h2>
+        <p>Version 2026-01. {COLLECTION_NOTICE}</p>
+      </section>
       <p>
         We retain your entered DOB, account details, consent and review
         outcomes, reviewer ID, timestamps and any rejection reason. We do not
