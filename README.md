@@ -69,19 +69,17 @@ The web dashboard and API run in the same Next.js project. The Expo app lives in
 
 ## 📐 Technical Diagrams
 
-Save diagram images in `docs_images/` beside this README, then uncomment the image Markdown below each heading.
-
 ### Business Process Flowchart
 
-<!-- ![Party Link business process flowchart](docs_images/flowchart.png) -->
+![Business Process Flow Chart](./components/assets/images/Business_Workflow.png)
 
 ### System Architecture Diagram
 
-<!-- ![Party Link system architecture diagram](docs_images/systemarchitecture.png) -->
+![Entity Relationship Diagram](./components/assets/images/ERD.png)
 
 ### Entity Relationship Diagram
 
-<!-- ![Party Link entity relationship diagram](docs_images/image_erd.png) -->
+![System Architecture](./components/assets/images/System_Architechture.png)
 
 ---
 
