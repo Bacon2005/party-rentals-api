@@ -430,7 +430,9 @@ test("the guest list and workbook show the correct arrival dropdown for each pur
     { id: "table", buyer: "Table buyer", email: "table@example.test", ticketName: null, tableLabel: "Table 4", tableGuests: ['Lee, Ren', 'Ren "RJ"'], arrived: false, tableArrivalStatus: "partial" },
     { id: "other", buyer: "Other ticket", email: "other@example.test", ticketName: "General", tableLabel: null, tableGuests: null, arrived: false, tableArrivalStatus: null },
   ];
-  const { default: GuestList } = loadTs("app/(app)/events/EventGuestList.tsx");
+  const { default: GuestList } = loadTs("app/(app)/events/EventGuestList.tsx", {
+    "next/navigation": { useRouter: () => ({ refresh() {} }) },
+  });
   const markup = renderToStaticMarkup(React.createElement(GuestList, { guests, url: "/guests" }));
   assert.match(markup, />Arrival<\/th>/);
   assert.doesNotMatch(markup, /Ticket arrival/);

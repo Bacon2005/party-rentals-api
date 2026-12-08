@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import {
   arrivalLabel,
   type EventGuest,
@@ -78,6 +79,21 @@ export default function EventGuestList({
   guests: EventGuest[];
   url: string;
 }) {
+  const router = useRouter();
+
+  useEffect(() => {
+    function refreshWhileVisible() {
+      if (document.visibilityState === "visible") router.refresh();
+    }
+
+    const interval = window.setInterval(refreshWhileVisible, 10_000);
+    document.addEventListener("visibilitychange", refreshWhileVisible);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", refreshWhileVisible);
+    };
+  }, [router]);
+
   return (
     <section
       aria-labelledby="guest-list-heading"
@@ -136,7 +152,11 @@ export default function EventGuestList({
                     )}
                   </td>
                   <td className="px-3 py-3">
-                    <GuestArrival guest={guest} url={url} />
+                    <GuestArrival
+                      key={`${guest.arrived}:${guest.tableArrivalStatus}`}
+                      guest={guest}
+                      url={url}
+                    />
                   </td>
                 </tr>
               ))}

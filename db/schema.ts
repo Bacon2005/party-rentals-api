@@ -255,6 +255,7 @@ export const ticketAttendance = pgTable("ticket_attendance", {
     .primaryKey()
     .references(() => reservationItem.reservationItemId, { onDelete: "cascade" }),
   arrived: boolean("arrived").notNull(),
+  scannedAt: timestamp("scanned_at", { withTimezone: true }),
 }).enableRLS();
 
 export const tableAttendance = pgTable(

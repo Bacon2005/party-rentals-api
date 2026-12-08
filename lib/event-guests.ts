@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNull, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   event,
@@ -68,6 +68,16 @@ export async function getEventGuests(hostId: string, eventId: string) {
   return { name: hostEvent.name, guests };
 }
 
+function confirmedEventTicket(hostId: string, eventId: string, itemId: string) {
+  return and(
+    eq(reservationItem.reservationItemId, itemId),
+    eq(reservationItem.itemType, "ticket"),
+    eq(reservation.status, "Confirmed"),
+    eq(event.eventId, eventId),
+    eq(event.hostId, hostId),
+  );
+}
+
 export async function setTicketArrival(
   hostId: string,
   eventId: string,
@@ -78,6 +88,7 @@ export async function setTicketArrival(
     .select({
       reservationItemId: reservationItem.reservationItemId,
       arrived: sql<boolean>`${arrived}::boolean`.as("arrived"),
+      scannedAt: sql`null::timestamptz`.as("scanned_at"),
     })
     .from(reservationItem)
     .innerJoin(
@@ -86,15 +97,7 @@ export async function setTicketArrival(
     )
     .innerJoin(eventTicket, eq(reservationItem.ticketId, eventTicket.ticketId))
     .innerJoin(event, eq(eventTicket.eventId, event.eventId))
-    .where(
-      and(
-        eq(reservationItem.reservationItemId, itemId),
-        eq(reservationItem.itemType, "ticket"),
-        eq(reservation.status, "Confirmed"),
-        eq(event.eventId, eventId),
-        eq(event.hostId, hostId),
-      ),
-    );
+    .where(confirmedEventTicket(hostId, eventId, itemId));
 
   const [updated] = await db
     .insert(ticketAttendance)
@@ -106,6 +109,45 @@ export async function setTicketArrival(
     .returning({ arrived: ticketAttendance.arrived });
 
   return updated;
+}
+
+export async function checkInTicket(hostId: string, eventId: string, itemId: string) {
+  return db.transaction(async (tx) => {
+    const [ticket] = await tx
+      .select({
+        attendeeName: profiles.name,
+        ticketName: eventTicket.name,
+        eventName: event.eventName,
+      })
+      .from(reservationItem)
+      .innerJoin(reservation, eq(reservationItem.reservationId, reservation.reservationId))
+      .innerJoin(profiles, eq(reservation.attendeeId, profiles.id))
+      .innerJoin(eventTicket, eq(reservationItem.ticketId, eventTicket.ticketId))
+      .innerJoin(event, eq(eventTicket.eventId, event.eventId))
+      .where(and(confirmedEventTicket(hostId, eventId, itemId), ne(event.status, "cancelled")))
+      .for("share", { of: [reservationItem, reservation, eventTicket, event] });
+    if (!ticket) return null;
+
+    const scannedAt = sql`statement_timestamp()`;
+    const [updated] = await tx
+      .insert(ticketAttendance)
+      .values({ reservationItemId: itemId, arrived: true, scannedAt })
+      .onConflictDoUpdate({
+        target: ticketAttendance.reservationItemId,
+        set: { arrived: true, scannedAt },
+        setWhere: and(eq(ticketAttendance.arrived, false), isNull(ticketAttendance.scannedAt)),
+      })
+      .returning({ scannedAt: ticketAttendance.scannedAt });
+
+    if (updated) return { ...ticket, status: "checked_in" as const, ...updated };
+
+    // A conflicting scan or manual check-in already claimed this attendance row.
+    const [previous] = await tx
+      .select({ scannedAt: ticketAttendance.scannedAt })
+      .from(ticketAttendance)
+      .where(eq(ticketAttendance.reservationItemId, itemId));
+    return { ...ticket, status: "already_used" as const, scannedAt: previous.scannedAt };
+  });
 }
 
 export async function setTableArrival(
