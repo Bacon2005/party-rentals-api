@@ -26,11 +26,11 @@ Party Link connects event hosts with guests who want to book tickets or reserve 
 
 ## 👥 User Roles and Responsibilities
 
-| Role | Responsibilities |
-| --- | --- |
-| **Guest** | Confirm an email address, submit an ID for review, and browse published events. Verified guests can book tickets and tables, submit payment proof, and open a confirmed ticket's QR code in **My Tickets**. |
-| **Host** | Accept the host agreement after guest verification. Use the mobile app to create events and scan tickets. Use the web dashboard to review bookings, manage guest arrivals, export guest lists, and view sales and attendance information. |
-| **Verification Admin** | Review government or student IDs, approve or reject submissions, and retry failed image deletions. An authorized operator grants review access through the separate `is_admin` flag. |
+| Role                   | Responsibilities                                                                                                                                                                                                                          |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Guest**              | Confirm an email address, submit an ID for review, and browse published events. Verified guests can book tickets and tables, submit payment proof, and open a confirmed ticket's QR code in **My Tickets**.                               |
+| **Host**               | Accept the host agreement after guest verification. Use the mobile app to create events and scan tickets. Use the web dashboard to review bookings, manage guest arrivals, export guest lists, and view sales and attendance information. |
+| **Verification Admin** | Review government or student IDs, approve or reject submissions, and retry failed image deletions. An authorized operator grants review access through the separate `is_admin` flag.                                                      |
 
 ---
 
@@ -38,14 +38,14 @@ Party Link connects event hosts with guests who want to book tickets or reserve 
 
 The web dashboard and API run in the same Next.js project. The Expo app lives in a separate repository and calls the API for events, bookings, payments, and check-in. Supabase Auth provides the sessions used by both clients.
 
-| Component | Technology | Responsibility |
-| --- | --- | --- |
-| Web dashboard | Next.js, React, Tailwind CSS | Event and booking management, charts, guest lists, and ID review |
-| Mobile app | Expo and React Native | Event discovery, reservations, ticket QR display, and host scanning |
-| API | Next.js Route Handlers, TypeScript, Zod | Request validation, access checks, and shared booking and check-in logic |
-| Database | Supabase PostgreSQL and Drizzle ORM | Profiles, events, reservations, payment proofs, and attendance records |
-| Authentication and files | Supabase Auth and Storage | Email verification, sessions, image storage, and private ID submissions |
-| Booking notifications | Expo Push Service | Sends hosts' approval or denial decisions to registered mobile devices |
+| Component                | Technology                              | Responsibility                                                           |
+| ------------------------ | --------------------------------------- | ------------------------------------------------------------------------ |
+| Web dashboard            | Next.js, React, Tailwind CSS            | Event and booking management, charts, guest lists, and ID review         |
+| Mobile app               | Expo and React Native                   | Event discovery, reservations, ticket QR display, and host scanning      |
+| API                      | Next.js Route Handlers, TypeScript, Zod | Request validation, access checks, and shared booking and check-in logic |
+| Database                 | Supabase PostgreSQL and Drizzle ORM     | Profiles, events, reservations, payment proofs, and attendance records   |
+| Authentication and files | Supabase Auth and Storage               | Email verification, sessions, image storage, and private ID submissions  |
+| Booking notifications    | Expo Push Service                       | Sends hosts' approval or denial decisions to registered mobile devices   |
 
 ## 🛠️ Technology Stack
 
@@ -98,13 +98,13 @@ cp .env.example .env
 
 Set the values in your local `.env` using [`.env.example`](.env.example).
 
-| Variable | Purpose |
-| --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key for Auth |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only key used for ID review and Storage operations |
-| `NEXT_PUBLIC_SITE_URL` | Web origin, such as `http://localhost:3000` |
-| `DATABASE_URL` | PostgreSQL connection string for Drizzle |
+| Variable                               | Purpose                                                   |
+| -------------------------------------- | --------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Supabase project URL                                      |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key for Auth                         |
+| `SUPABASE_SERVICE_ROLE_KEY`            | Server-only key used for ID review and Storage operations |
+| `NEXT_PUBLIC_SITE_URL`                 | Web origin, such as `http://localhost:3000`               |
+| `DATABASE_URL`                         | PostgreSQL connection string for Drizzle                  |
 
 Apply the [Supabase SQL migrations](supabase/migrations) in timestamp order through your established migration workflow. The SQL files define Supabase Auth triggers, access policies, and private ID storage. Apply the ticket scan timestamp migration before deploying the QR check-in API.
 
@@ -142,13 +142,13 @@ node --env-file=.env scripts/purge-id-submissions.mjs
 
 ### Development Checks
 
-| Command | Purpose |
-| --- | --- |
-| `npm run typecheck` | Check TypeScript types |
-| `npm run lint` | Run the repository's scoped Biome lint check |
+| Command                  | Purpose                                                          |
+| ------------------------ | ---------------------------------------------------------------- |
+| `npm run typecheck`      | Check TypeScript types                                           |
+| `npm run lint`           | Run the repository's scoped Biome lint check                     |
 | `npm run test:dashboard` | Test dashboard totals, booking decisions, and guest-list exports |
-| `npm run test:kyc` | Test signup, email verification, and ID-review flows |
-| `npm run build` | Compile the production web app and API |
+| `npm run test:kyc`       | Test signup, email verification, and ID-review flows             |
+| `npm run build`          | Compile the production web app and API                           |
 
 For local PostgreSQL migration and access-control tests, run `powershell -NoProfile -File scripts/test-kyc-db.ps1` with PostgreSQL CLI tools on PATH.
 
@@ -160,4 +160,8 @@ Set the environment variables above for the target Supabase project and use the 
 
 ## 👥 Development Team
 
-[View the repository contributors on GitHub](https://github.com/Bacon2005/party-rentals-api/graphs/contributors).
+| Role                | Member           |
+| ------------------- | ---------------- |
+| Project Manager     | Jirsten Chan     |
+| Fullstack Developer | Tyrone Niere     |
+| UI/UX Designer      | Christine Arenal |
