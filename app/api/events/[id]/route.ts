@@ -10,6 +10,7 @@ import {
   reservationItem,
 } from "@/db/schema";
 import { getProfile, requireApiTier } from "@/lib/auth";
+import { reservedEventSeats } from "@/lib/event-capacity";
 import { idSchema, toEventDto, updateEventSchema } from "@/lib/event-dto";
 import { toEventTicketDto } from "@/lib/eventTicket-dto";
 import { toEventTableDto } from "@/lib/eventTable-dto";
@@ -38,7 +39,12 @@ export async function GET(req: Request, ctx: Ctx) {
   if (!id) return notFound();
 
   const [row] = await db
-    .select({ event, hostName: profiles.hostName, avatarUrl: profiles.avatarUrl })
+    .select({
+      event,
+      hostName: profiles.hostName,
+      avatarUrl: profiles.avatarUrl,
+      reserved: reservedEventSeats(db, event.eventId),
+    })
     .from(event)
     .innerJoin(profiles, eq(profiles.id, event.hostId))
     .where(
@@ -74,6 +80,10 @@ export async function GET(req: Request, ctx: Ctx) {
 
   return NextResponse.json({
     ...toEventDto(row.event),
+    ticketAvailability:
+      row.event.capacity === null || row.reserved === null
+        ? null
+        : { capacity: row.event.capacity, reserved: row.reserved },
     hostProfile: {
       id: row.event.hostId,
       name: row.hostName?.trim() ?? "",

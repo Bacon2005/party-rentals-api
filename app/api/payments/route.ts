@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, eq, or, sql } from "drizzle-orm";
+import { and, eq, not, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getProfile } from "@/lib/auth";
 import { db } from "@/db";
@@ -16,7 +16,9 @@ import { createPaymentSchema } from "@/lib/payment-dto";
 import {
   effectiveReservationStatus,
   tableHoldExpired,
-  tablePaymentSubmitted,
+  ticketHoldExpired,
+  reservationPaymentSubmitted,
+  unpaidTicketHold,
 } from "@/lib/table-holds";
 
 // GET /api/payments?eventId=<uuid>&reservationId=<uuid>  (both optional)
@@ -93,6 +95,7 @@ export async function GET(req: Request) {
         filters.data.reservationId
           ? eq(reservation.reservationId, filters.data.reservationId)
           : undefined,
+        not(unpaidTicketHold),
       ),
     );
 
@@ -129,6 +132,7 @@ export async function POST(req: Request) {
       itemType: reservationItem.itemType,
       unitPrice: reservationItem.unitPrice,
       tableId: reservationItem.tableId,
+      ticketId: reservationItem.ticketId,
     })
     .from(reservationItem)
     .innerJoin(
@@ -165,10 +169,8 @@ export async function POST(req: Request) {
   }
 
   try {
-    if (owned.itemType !== "table") return await insertProof(db);
-
     return await db.transaction(async (tx) => {
-      // A proof can extend the table hold, so serialize it with bookings for the event.
+      // A proof extends the hold, so serialize it with bookings for the event.
       if (owned.tableId) {
         await tx
           .select({ id: eventTable.tableId })
@@ -176,6 +178,13 @@ export async function POST(req: Request) {
           .innerJoin(event, eq(event.eventId, eventTable.eventId))
           .where(eq(eventTable.tableId, owned.tableId))
           .for("update", { of: [eventTable, event] });
+      } else if (owned.ticketId) {
+        await tx
+          .select({ id: event.eventId })
+          .from(eventTicket)
+          .innerJoin(event, eq(event.eventId, eventTicket.eventId))
+          .where(eq(eventTicket.ticketId, owned.ticketId))
+          .for("update", { of: event });
       }
 
       const [booking] = await tx
@@ -189,31 +198,36 @@ export async function POST(req: Request) {
 
       if (booking?.status === "Cancelled") {
         return NextResponse.json(
-          { error: "This table reservation was cancelled." },
+          { error: "This reservation was cancelled." },
           { status: 409 },
         );
       }
       if (booking?.status !== "Pending" || Number(owned.unitPrice) <= 0) {
         return NextResponse.json(
-          { error: "This table reservation does not need a payment submission" },
+          { error: "This reservation does not need a payment submission." },
           { status: 409 },
         );
       }
 
       const [hold] = await tx
-        .select({ paymentSubmitted: tablePaymentSubmitted, expired: tableHoldExpired })
+        .select({
+          paymentSubmitted: reservationPaymentSubmitted,
+          expired: owned.itemType === "table" ? tableHoldExpired : ticketHoldExpired,
+        })
         .from(reservationItem)
         .innerJoin(reservation, eq(reservation.reservationId, reservationItem.reservationId))
         .where(eq(reservationItem.reservationItemId, d.reservationItemId));
 
+      if (!hold) return NextResponse.json({ error: "Reservation item not found." }, { status: 404 });
+
       if (hold.paymentSubmitted) {
         return NextResponse.json(
-          { error: "Payment proof was already submitted for this table" },
+          { error: "Payment proof was already submitted for this reservation." },
           { status: 409 },
         );
       }
       if (hold.expired) {
-        return NextResponse.json({ error: "This table hold has expired." }, { status: 409 });
+        return NextResponse.json({ error: "This reservation hold has expired." }, { status: 409 });
       }
 
       return insertProof(tx);

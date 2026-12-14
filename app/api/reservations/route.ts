@@ -1,4 +1,4 @@
-import { and, eq, gt, inArray, not, or, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, ne, not, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
@@ -14,8 +14,11 @@ import { getProfile, requireApiTier } from "@/lib/auth";
 import { canReserveSeats, tableSeatCount } from "@/lib/event-capacity";
 import {
   effectiveReservationStatus,
+  paymentHoldDeadline,
   tableHoldExpired,
-  tablePaymentSubmitted,
+  ticketHoldExpired,
+  reservationPaymentSubmitted,
+  unpaidTicketHold,
 } from "@/lib/table-holds";
 
 const reservationFiltersSchema = z.object({
@@ -60,6 +63,7 @@ export async function GET(req: Request) {
       reservationId: reservation.reservationId,
       reservationStatus: effectiveReservationStatus,
       reservedAt: reservation.reservedAt,
+      expiresAt: sql<Date | null>`case when ${unpaidTicketHold} then ${paymentHoldDeadline} end`.mapWith(reservation.reservedAt),
       reservationItemId: reservationItem.reservationItemId,
       itemType: reservationItem.itemType,
       itemName: sql<
@@ -98,6 +102,13 @@ export async function GET(req: Request) {
         filters.data.scope === "mine"
           ? eq(reservation.attendeeId, user.id)
           : or(eq(reservation.attendeeId, user.id), eq(event.hostId, user.id)),
+        filters.data.scope === "mine" && filters.data.reservationId
+          ? undefined
+          : not(unpaidTicketHold),
+        filters.data.reservationId ? undefined : or(
+          ne(reservationItem.itemType, "ticket"),
+          ne(reservation.status, "Cancelled"),
+        ),
       ),
     );
 
@@ -135,7 +146,7 @@ async function reserveTable(tableId: string, attendeeId: string) {
         attendeeId: reservation.attendeeId,
         reservationStatus: reservation.status,
         unitPrice: reservationItem.unitPrice,
-        paymentSubmitted: tablePaymentSubmitted,
+        paymentSubmitted: reservationPaymentSubmitted,
       })
       .from(reservationItem)
       .innerJoin(
@@ -205,6 +216,44 @@ async function reserveTable(tableId: string, attendeeId: string) {
   });
 }
 
+// DELETE /api/reservations?reservationItemId=... -> release the attendee's unpaid ticket hold
+export async function DELETE(req: Request) {
+  const user = await getProfile(req);
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const id = z.string().uuid().safeParse(new URL(req.url).searchParams.get("reservationItemId"));
+  if (!id.success) return NextResponse.json({ error: "Invalid reservation item." }, { status: 400 });
+
+  return db.transaction(async (tx) => {
+    const [booking] = await tx
+      .select({ id: reservation.reservationId, status: reservation.status })
+      .from(reservationItem)
+      .innerJoin(reservation, eq(reservation.reservationId, reservationItem.reservationId))
+      .where(and(
+        eq(reservationItem.reservationItemId, id.data),
+        eq(reservationItem.itemType, "ticket"),
+        eq(reservation.attendeeId, user.id),
+      ))
+      .for("update", { of: reservation });
+
+    if (!booking) return NextResponse.json({ error: "Ticket reservation not found." }, { status: 404 });
+    if (booking.status === "Cancelled") return new Response(null, { status: 204 });
+
+    const [hold] = await tx
+      .select({ unpaid: unpaidTicketHold })
+      .from(reservationItem)
+      .innerJoin(reservation, eq(reservationItem.reservationId, reservation.reservationId))
+      .where(eq(reservationItem.reservationItemId, id.data));
+
+    if (!hold?.unpaid) {
+      return NextResponse.json({ error: "Only unpaid ticket holds can be cancelled." }, { status: 409 });
+    }
+
+    await tx.update(reservation).set({ status: "Cancelled" }).where(eq(reservation.reservationId, booking.id));
+    return new Response(null, { status: 204 });
+  });
+}
+
 // POST /api/reservations -> create one reservation item for a ticket or table
 export async function POST(req: Request) {
   const gate = await requireApiTier(req, "verified_guest");
@@ -260,10 +309,6 @@ export async function POST(req: Request) {
     }
     if (lockedEvent.ended) return eventEnded;
 
-    if (!(await canReserveSeats(tx, row.parentEvent.eventId, lockedEvent.capacity, 1))) {
-      return { status: 409, body: { error: "This event is at capacity" } };
-    }
-
     const today = new Date().toISOString().slice(0, 10);
     if (row.ticket.salesStart && today < row.ticket.salesStart) {
       return { status: 409, body: { error: "Ticket sales have not started" } };
@@ -273,6 +318,29 @@ export async function POST(req: Request) {
     }
 
     const paymentRequired = Number(row.ticket.ticketPrice) > 0;
+    if (paymentRequired) {
+      const [existing] = await tx
+        .select({
+          reservationId: reservation.reservationId,
+          reservationItemId: reservationItem.reservationItemId,
+        })
+        .from(reservationItem)
+        .innerJoin(reservation, eq(reservation.reservationId, reservationItem.reservationId))
+        .where(and(
+          eq(reservation.attendeeId, user.id),
+          eq(reservationItem.ticketId, ticketId),
+          unpaidTicketHold,
+          not(ticketHoldExpired),
+        ))
+        .limit(1)
+        .for("update", { of: reservation });
+
+      if (existing) return { status: 200, body: { data: { ...existing, ticketId, paymentRequired } } };
+    }
+
+    if (!(await canReserveSeats(tx, row.parentEvent.eventId, lockedEvent.capacity, 1))) {
+      return { status: 409, body: { error: "This event is at capacity" } };
+    }
     const reservedAt = sql<Date>`statement_timestamp()`;
     // Check the end time in the write itself in case the event ended during the transaction.
     const [createdReservation] = await tx

@@ -10,7 +10,7 @@ import {
   profiles,
   tableReservationGuests,
 } from "@/db/schema";
-import { tableHoldExpired } from "@/lib/table-holds";
+import { tableHoldExpired, unpaidTicketHold } from "@/lib/table-holds";
 
 // Lists bookings for this host's upcoming and ongoing events with guest and payment details.
 export async function getReservations(hostId: string) {
@@ -73,6 +73,7 @@ export async function getReservations(hostId: string) {
       gte(event.endTime, new Date()),
       ne(reservation.status, "Cancelled"),
       not(tableHoldExpired),
+      not(unpaidTicketHold),
     ))
     .orderBy(
       desc(reservation.reservedAt),
