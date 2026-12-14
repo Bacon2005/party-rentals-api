@@ -282,7 +282,6 @@ export function BookingsSkeleton({
           </div>
           <FilterSkeleton width="w-44" />
           <FilterSkeleton width="w-36" />
-          <FilterSkeleton width="w-36" />
           <FilterSkeleton width="w-52" />
         </div>
       </section>
@@ -290,6 +289,11 @@ export function BookingsSkeleton({
       <div className="flex flex-col gap-5 lg:flex-row">
         {/* Table */}
         <section className="min-w-0 flex-1 rounded-2xl bg-white p-5">
+          <div className="mb-4 flex flex-wrap gap-2">
+            {["w-16", "w-20", "w-24", "w-18"].map((width) => (
+              <div key={width} className={`${BAR} h-9 ${width} rounded-lg`} />
+            ))}
+          </div>
           {/* Table header */}
           <div className="flex items-center gap-4 rounded-lg bg-neutral-100 px-2 py-3">
             {COLUMNS.map((col) => (

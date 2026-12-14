@@ -46,10 +46,13 @@ export async function GET(req: Request) {
 
   const rows = await db
     .select({
+      reservationId: reservation.reservationId,
       reservationItemId: reservationItem.reservationItemId,
       reservationStatus: effectiveReservationStatus,
       eventId: event.eventId,
       eventName: event.eventName,
+      eventImageUrl: event.eventImage,
+      eventLocation: event.location,
       eventStartTime: event.startTime,
       eventEndTime: event.endTime,
       tableLabel: eventTable.label,

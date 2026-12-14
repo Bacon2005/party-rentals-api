@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { decideReservation } from "./actions";
-import type { Booking, BookingEvent, BookingFilterState } from "./types";
+import type { Booking, BookingEvent, BookingFilterState, BookingStatusFilter } from "./types";
 import BookingFilters from "./BookingsFilters";
 import BookingsTable from "./BookingsTable";
 import BookingDetails from "./BookingDetails";
 
 const PAGE_SIZE = 10;
+const statusFilters: BookingStatusFilter[] = ["Active", "Pending", "Confirmed", "Denied"];
 const pageButton =
   "rounded-md border border-slate-200 px-2 py-1.5 disabled:opacity-50 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800";
 
@@ -26,11 +27,15 @@ export default function BookingsPage({
     search: "",
     event: initialEvent?.id ?? "",
     type: "",
-    status: "",
+    status: "Active",
   });
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string | undefined>(
-    bookings.find((booking) => !initialEvent || booking.eventId === initialEvent.id)?.id,
+    () => bookings.find(
+      (booking) =>
+        booking.status !== "Denied" &&
+        (!initialEvent || booking.eventId === initialEvent.id),
+    )?.id,
   );
 
   const events = useMemo(() => {
@@ -48,22 +53,36 @@ export default function BookingsPage({
     [bookings],
   );
 
-  const filtered = useMemo(() => {
-    // Filter bookings using the current search text and selected filters.
-    // React recalculates this list when bookings or filters change.
-    const q = filters.search.toLowerCase();
-    return bookings.filter(
-      (b) =>
-        (!q ||
-          `${b.name} ${b.email} ${b.event} ${b.id}`
-            .toLowerCase()
-            .includes(q)) &&
-        (!filters.event || b.eventId === filters.event) &&
-        (!filters.type || b.type === filters.type) &&
-        (!filters.status || b.status === filters.status),
-    );
-  }, [bookings, filters]);
+  const { search, event: eventId, type: bookingType, status: selectedStatus } = filters;
+  const bookingsByStatus = useMemo(() => {
+    const query = search.toLowerCase();
+    const matches: Record<BookingStatusFilter, Booking[]> = {
+      Active: [],
+      Pending: [],
+      Confirmed: [],
+      Denied: [],
+    };
 
+    for (const booking of bookings) {
+      if (eventId && booking.eventId !== eventId) continue;
+      if (bookingType && booking.type !== bookingType) continue;
+      if (
+        query &&
+        !`${booking.name} ${booking.email} ${booking.event} ${booking.id}`
+          .toLowerCase()
+          .includes(query)
+      ) {
+        continue;
+      }
+
+      matches[booking.status].push(booking);
+      if (booking.status !== "Denied") matches.Active.push(booking);
+    }
+
+    return matches;
+  }, [bookings, search, eventId, bookingType]);
+
+  const filtered = bookingsByStatus[selectedStatus];
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
   const pageStart = (currentPage - 1) * PAGE_SIZE;
@@ -119,7 +138,37 @@ export default function BookingsPage({
       <div
         className={`grid items-start gap-4 ${selected ? "lg:grid-cols-[minmax(0,1fr)_300px]" : ""}`}
       >
-        <section className="rounded-xl bg-cards border border-border-color p-5">
+        <section className="min-w-0 rounded-xl bg-cards border border-border-color p-5">
+          <div role="group" aria-label="Booking status" className="mb-4 flex flex-wrap gap-2">
+            {statusFilters.map((status) => {
+              const isSelected = selectedStatus === status;
+              return (
+                <button
+                  type="button"
+                  key={status}
+                  aria-pressed={isSelected}
+                  onClick={() => {
+                    setFilters((current) => ({ ...current, status }));
+                    setPage(1);
+                  }}
+                  className={`inline-flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-active ${
+                    isSelected
+                      ? "bg-active text-white"
+                      : "text-dashboard-text hover:bg-slate-100 hover:text-dashboard"
+                  }`}
+                >
+                  {status}{" "}
+                  <span
+                    className={`min-w-6 rounded-full px-1.5 text-center text-xs leading-5 tabular-nums ${
+                      isSelected ? "bg-white/20" : "bg-slate-200/75 dark:bg-slate-700"
+                    }`}
+                  >
+                    {bookingsByStatus[status].length}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
           <BookingsTable
             bookings={pageBookings}
             selectedId={selectedId}
