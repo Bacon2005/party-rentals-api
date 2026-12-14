@@ -96,16 +96,6 @@ export default function BookingFilters({
             <option key={t}>{t}</option>
           ))}
         </Select>
-        <Select
-          label="Status"
-          value={filters.status}
-          onChange={(status) => set({ status })}
-        >
-          <option value="">All Statuses</option>
-          <option>Confirmed</option>
-          <option>Pending</option>
-          <option>Denied</option>
-        </Select>
         <label className="flex flex-col gap-1 text-xs text-slate-500 dark:text-slate-400">
           Date Range
           <button

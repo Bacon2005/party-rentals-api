@@ -1,6 +1,11 @@
 export const tableArrivalStatuses = ["not_arrived", "partial", "complete"] as const;
 export type TableArrivalStatus = (typeof tableArrivalStatuses)[number];
 
+export type GuestArrivalUpdate = { itemId: string; checkInVersion?: string } & (
+  | { arrived: boolean; expectedArrived?: boolean }
+  | { tableArrivalStatus: TableArrivalStatus; expectedTableArrivalStatus?: TableArrivalStatus }
+);
+
 export const tableArrivalLabels: Record<TableArrivalStatus, string> = {
   not_arrived: "Not arrived",
   partial: "Partially arrived",
@@ -15,6 +20,7 @@ export type EventGuest = {
   tableLabel: string | null;
   tableGuests: string[] | null;
   arrived: boolean;
+  scannedAt: string | null;
   tableArrivalStatus: TableArrivalStatus | null;
 };
 

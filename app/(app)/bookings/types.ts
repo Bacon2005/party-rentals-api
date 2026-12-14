@@ -1,4 +1,5 @@
 export type BookingStatus = "Confirmed" | "Pending" | "Denied";
+export type BookingStatusFilter = "Active" | BookingStatus;
 export type BookingKind = "vip" | "table" | "general";
 export type BookingEvent = { id: string; name: string };
 
@@ -29,5 +30,5 @@ export interface BookingFilterState {
   search: string;
   event: string;
   type: string;
-  status: string;
+  status: BookingStatusFilter;
 }

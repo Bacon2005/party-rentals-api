@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { and, asc, eq, gt } from "drizzle-orm";
+import { and, asc, desc, eq, gt, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { event } from "@/db/schema";
+import { event, eventTicket, profiles } from "@/db/schema";
 import { getProfile, requireApiTier } from "@/lib/auth";
 import { createEventSchema, toEventDto } from "@/lib/event-dto";
 import { reservedEventSeats } from "@/lib/event-capacity";
@@ -12,8 +12,8 @@ export async function GET(req: Request) {
   if (!user)
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const scope = new URL(req.url).searchParams.get("scope");
-  if (scope === "mine") {
+  const { searchParams } = new URL(req.url);
+  if (searchParams.get("scope") === "mine") {
     const rows = await db
       .select()
       .from(event)
@@ -25,15 +25,27 @@ export async function GET(req: Request) {
   const rows = await db
     .select({
       event,
+      hostName: profiles.hostName,
+      startingTicketPrice: sql<number | null>`(
+        select min(${eventTicket.ticketPrice})
+        from ${eventTicket}
+        where ${eventTicket.eventId} = ${event.eventId}
+      )`.mapWith(Number),
       reserved: reservedEventSeats(db, event.eventId),
     })
     .from(event)
+    .leftJoin(profiles, eq(profiles.id, event.hostId))
     .where(and(eq(event.status, "published"), gt(event.startTime, new Date())))
-    .orderBy(asc(event.startTime));
+    .orderBy(
+      searchParams.get("sort") === "recent" ? desc(event.createdAt) : asc(event.startTime),
+      asc(event.eventId),
+    );
 
   return NextResponse.json(
-    rows.map(({ event: row, reserved }) => ({
+    rows.map(({ event: row, hostName, startingTicketPrice, reserved }) => ({
       ...toEventDto(row),
+      hostName: hostName?.trim() || undefined,
+      startingTicketPrice,
       // Keep the field used by existing mobile clients while counting all reserved seats.
       ticketAvailability:
         row.capacity === null || reserved === null

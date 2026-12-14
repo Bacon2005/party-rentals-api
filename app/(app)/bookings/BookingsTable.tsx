@@ -35,7 +35,11 @@ export default function BookingsTable({
         <thead>
           <tr>
             {HEADERS.map((h) => (
-              <th key={h} className={th}>
+              <th
+                key={h}
+                className={th}
+                aria-sort={h === "Booking Date" ? "descending" : undefined}
+              >
                 {h}
               </th>
             ))}
@@ -56,19 +60,31 @@ export default function BookingsTable({
               <tr
                 key={b.id}
                 onClick={() => onSelect(b.id)}
-                className={`cursor-pointer hover:bg-slate-200 ${
-                  b.id === selectedId ? "bg-slate-50 " : ""
+                className={`cursor-pointer ${
+                  b.id === selectedId
+                    ? "bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/40 dark:hover:bg-violet-950/55"
+                    : "hover:bg-slate-200"
                 }`}
               >
-                <td className={td}>
-                  <div className="flex items-center gap-2.5">
-                    <div className="h-10 w-10 shrink-0 rounded-full bg-slate-300">
+                <td
+                  className={`${td} ${b.id === selectedId ? "shadow-[inset_4px_0_0_var(--color-active)]" : ""}`}
+                >
+                  <button
+                    type="button"
+                    aria-pressed={b.id === selectedId}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onSelect(b.id);
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-active"
+                  >
+                    <span className="h-10 w-10 shrink-0 rounded-full bg-slate-300">
                       {b.profileUrl ? (
                         <Image
                           src={b.profileUrl}
                           width={96}
                           height={96}
-                          alt={b.name}
+                          alt=""
                           className="h-10 w-10 rounded-full object-cover"
                         />
                       ) : (
@@ -76,18 +92,18 @@ export default function BookingsTable({
                           src={noProfile}
                           width={96}
                           height={96}
-                          alt={b.name}
+                          alt=""
                           className="h-10 w-10 rounded-full object-cover"
                         />
                       )}
-                    </div>
-                    <div>
-                      <div className="font-medium">{b.name}</div>
-                      <div className="text-[10px] text-slate-500">
+                    </span>
+                    <span>
+                      <span className="block font-medium">{b.name}</span>
+                      <span className="block text-[10px] text-slate-500">
                         {b.email}
-                      </div>
-                    </div>
-                  </div>
+                      </span>
+                    </span>
+                  </button>
                 </td>
                 <td className={td}>
                   <div className="font-medium">{b.event}</div>

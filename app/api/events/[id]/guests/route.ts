@@ -1,19 +1,28 @@
 import { z } from "zod";
 import { getProfile } from "@/lib/auth";
 import { idSchema } from "@/lib/event-dto";
-import { checkInTicket, getEventGuests, setTableArrival, setTicketArrival } from "@/lib/event-guests";
+import { getEventGuests, setTableArrival, setTicketArrival } from "@/lib/event-guests";
 import { tableArrivalStatuses } from "@/lib/event-guests-dto";
 import { eventGuestsCsv } from "@/lib/event-guests-csv";
 import { eventGuestsXlsx } from "@/lib/event-guests-xlsx";
+import { handleTicketScan } from "@/lib/ticket-check-in-route";
 
 type Context = { params: Promise<{ id: string }> };
 
 const privateHeaders = { "Cache-Control": "private, no-store" };
+const checkInVersion = z.string().regex(/^\d{1,10}$/).optional();
 const arrivalUpdate = z.union([
-  z.strictObject({ itemId: idSchema, arrived: z.boolean() }),
+  z.strictObject({
+    itemId: idSchema,
+    arrived: z.boolean(),
+    expectedArrived: z.boolean().optional(),
+    checkInVersion,
+  }),
   z.strictObject({
     itemId: idSchema,
     tableArrivalStatus: z.enum(tableArrivalStatuses),
+    expectedTableArrivalStatus: z.enum(tableArrivalStatuses).optional(),
+    checkInVersion,
   }),
 ]);
 
@@ -58,26 +67,7 @@ export async function GET(request: Request, { params }: Context) {
 }
 
 export async function POST(request: Request, { params }: Context) {
-  const profile = await getProfile(request);
-  if (!profile)
-    return Response.json({ error: "Unauthorized" }, { status: 401, headers: privateHeaders });
-
-  const eventId = idSchema.safeParse((await params).id);
-  const scan = z.strictObject({ itemId: idSchema }).safeParse(
-    await request.json().catch(() => null),
-  );
-  const invalidTicket = (status: number) =>
-    Response.json({ status: "invalid_ticket" }, { status, headers: privateHeaders });
-
-  if (!eventId.success || !scan.success) return invalidTicket(400);
-
-  const result = await checkInTicket(profile.id, eventId.data, scan.data.itemId);
-  if (!result) return invalidTicket(404);
-
-  return Response.json(result, {
-    status: result.status === "already_used" ? 409 : 200,
-    headers: privateHeaders,
-  });
+  return handleTicketScan(request, (await params).id);
 }
 
 export async function PATCH(request: Request, { params }: Context) {
@@ -94,14 +84,22 @@ export async function PATCH(request: Request, { params }: Context) {
   }
 
   const arrival = update.data;
-  const saved = "arrived" in arrival
-    ? await setTicketArrival(profile.id, eventId.data, arrival.itemId, arrival.arrived)
-    : await setTableArrival(profile.id, eventId.data, arrival.itemId, arrival.tableArrivalStatus);
-  if (!saved)
+  const isTicket = "arrived" in arrival;
+  const saved = isTicket
+    ? await setTicketArrival(profile.id, eventId.data, arrival.itemId, arrival.arrived, arrival.expectedArrived, arrival.checkInVersion)
+    : await setTableArrival(profile.id, eventId.data, arrival.itemId, arrival.tableArrivalStatus, arrival.expectedTableArrivalStatus, arrival.checkInVersion);
+  if (!saved) {
+    const conditional = arrival.checkInVersion !== undefined || (isTicket
+      ? arrival.expectedArrived !== undefined
+      : arrival.expectedTableArrivalStatus !== undefined);
+    if (conditional) {
+      return Response.json({ error: "Arrival has changed." }, { status: 409, headers: privateHeaders });
+    }
     return Response.json(
       { error: "Confirmed booking item not found" },
       { status: 404 },
     );
+  }
 
   return Response.json(saved, { headers: privateHeaders });
 }

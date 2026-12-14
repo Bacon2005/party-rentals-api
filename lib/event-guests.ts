@@ -13,7 +13,14 @@ import {
 } from "@/db/schema";
 import type { EventGuest, TableArrivalStatus } from "./event-guests-dto";
 
-export async function getEventGuests(hostId: string, eventId: string) {
+// PostgreSQL changes xmin on each write, so undo can target the exact row version.
+const ticketCheckInVersion = sql<string>`${ticketAttendance}.xmin::text`;
+const tableCheckInVersion = sql<string>`${tableAttendance}.xmin::text`;
+
+export async function getEventGuests(
+  hostId: string,
+  eventId: string,
+): Promise<{ name: string; guests: EventGuest[] } | null> {
   const ownedEvent = and(eq(event.eventId, eventId), eq(event.hostId, hostId));
   const [hostEvent] = await db
     .select({ name: event.eventName })
@@ -21,7 +28,7 @@ export async function getEventGuests(hostId: string, eventId: string) {
     .where(ownedEvent);
   if (!hostEvent) return null;
 
-  const guests: EventGuest[] = await db
+  const rows = await db
     .select({
       id: reservationItem.reservationItemId,
       buyer: profiles.name,
@@ -30,6 +37,7 @@ export async function getEventGuests(hostId: string, eventId: string) {
       tableLabel: eventTable.label,
       tableGuests: tableReservationGuests.names,
       arrived: sql<boolean>`coalesce(${ticketAttendance.arrived}, false)`,
+      scannedAt: ticketAttendance.scannedAt,
       tableArrivalStatus: tableAttendance.status,
     })
     .from(reservationItem)
@@ -65,15 +73,21 @@ export async function getEventGuests(hostId: string, eventId: string) {
     .where(and(ownedEvent, eq(reservation.status, "Confirmed")))
     .orderBy(profiles.name, profiles.email, reservationItem.reservationItemId);
 
-  return { name: hostEvent.name, guests };
+  return {
+    name: hostEvent.name,
+    guests: rows.map((row) => ({
+      ...row,
+      scannedAt: row.scannedAt?.toISOString() ?? null,
+    })),
+  };
 }
 
-function confirmedEventTicket(hostId: string, eventId: string, itemId: string) {
+function confirmedEventTicket(hostId: string, eventId: string | undefined, itemId: string) {
   return and(
     eq(reservationItem.reservationItemId, itemId),
     eq(reservationItem.itemType, "ticket"),
     eq(reservation.status, "Confirmed"),
-    eq(event.eventId, eventId),
+    eventId === undefined ? undefined : eq(event.eventId, eventId),
     eq(event.hostId, hostId),
   );
 }
@@ -83,7 +97,15 @@ export async function setTicketArrival(
   eventId: string,
   itemId: string,
   arrived: boolean,
+  expectedArrived?: boolean,
+  checkInVersion?: string,
 ) {
+  const expectedArrival = expectedArrived === undefined
+    ? undefined
+    : eq(sql`coalesce(${ticketAttendance.arrived}, false)`, expectedArrived);
+  const expectedVersion = checkInVersion === undefined
+    ? undefined
+    : eq(ticketCheckInVersion, checkInVersion);
   const confirmedTicket = db
     .select({
       reservationItemId: reservationItem.reservationItemId,
@@ -97,7 +119,8 @@ export async function setTicketArrival(
     )
     .innerJoin(eventTicket, eq(reservationItem.ticketId, eventTicket.ticketId))
     .innerJoin(event, eq(eventTicket.eventId, event.eventId))
-    .where(confirmedEventTicket(hostId, eventId, itemId));
+    .leftJoin(ticketAttendance, eq(ticketAttendance.reservationItemId, reservationItem.reservationItemId))
+    .where(and(confirmedEventTicket(hostId, eventId, itemId), expectedArrival, expectedVersion));
 
   const [updated] = await db
     .insert(ticketAttendance)
@@ -105,13 +128,14 @@ export async function setTicketArrival(
     .onConflictDoUpdate({
       target: ticketAttendance.reservationItemId,
       set: { arrived },
+      setWhere: and(expectedArrival, expectedVersion, arrived ? undefined : isNull(ticketAttendance.scannedAt)),
     })
-    .returning({ arrived: ticketAttendance.arrived });
+    .returning({ arrived: ticketAttendance.arrived, checkInVersion: ticketCheckInVersion });
 
   return updated;
 }
 
-export async function checkInTicket(hostId: string, eventId: string, itemId: string) {
+export async function checkInTicket(hostId: string, eventId: string | undefined, itemId: string) {
   return db.transaction(async (tx) => {
     const [ticket] = await tx
       .select({
@@ -155,7 +179,15 @@ export async function setTableArrival(
   eventId: string,
   itemId: string,
   status: TableArrivalStatus,
+  expectedStatus?: TableArrivalStatus,
+  checkInVersion?: string,
 ) {
+  const expectedArrival = expectedStatus === undefined
+    ? undefined
+    : eq(sql`coalesce(${tableAttendance.status}, 'not_arrived')`, expectedStatus);
+  const expectedVersion = checkInVersion === undefined
+    ? undefined
+    : eq(tableCheckInVersion, checkInVersion);
   const confirmedTable = db
     .select({
       reservationItemId: reservationItem.reservationItemId,
@@ -168,6 +200,7 @@ export async function setTableArrival(
     )
     .innerJoin(eventTable, eq(reservationItem.tableId, eventTable.tableId))
     .innerJoin(event, eq(eventTable.eventId, event.eventId))
+    .leftJoin(tableAttendance, eq(tableAttendance.reservationItemId, reservationItem.reservationItemId))
     .where(
       and(
         eq(reservationItem.reservationItemId, itemId),
@@ -175,6 +208,8 @@ export async function setTableArrival(
         eq(reservation.status, "Confirmed"),
         eq(event.eventId, eventId),
         eq(event.hostId, hostId),
+        expectedArrival,
+        expectedVersion,
       ),
     );
 
@@ -184,8 +219,9 @@ export async function setTableArrival(
     .onConflictDoUpdate({
       target: tableAttendance.reservationItemId,
       set: { status },
+      setWhere: and(expectedArrival, expectedVersion),
     })
-    .returning({ tableArrivalStatus: tableAttendance.status });
+    .returning({ tableArrivalStatus: tableAttendance.status, checkInVersion: tableCheckInVersion });
 
   return updated;
 }

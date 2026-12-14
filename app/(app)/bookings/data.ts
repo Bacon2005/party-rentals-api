@@ -1,4 +1,4 @@
-import { and, eq, gte, ne, not, sql } from "drizzle-orm";
+import { and, desc, eq, gte, ne, not, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   reservation,
@@ -73,7 +73,12 @@ export async function getReservations(hostId: string) {
       gte(event.endTime, new Date()),
       ne(reservation.status, "Cancelled"),
       not(tableHoldExpired),
-    ));
+    ))
+    .orderBy(
+      desc(reservation.reservedAt),
+      reservationItem.reservationItemId,
+      paymentProof.proofId,
+    );
 
   return result;
 }

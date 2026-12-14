@@ -70,6 +70,8 @@ export async function GET(req: Request) {
       unitPrice: reservationItem.unitPrice,
       eventId: event.eventId,
       eventName: event.eventName,
+      eventImageUrl: event.eventImage,
+      eventLocation: event.location,
       eventStartTime: event.startTime,
       eventEndTime: event.endTime,
       attendeeName: profiles.name,

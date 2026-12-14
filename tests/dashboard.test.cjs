@@ -419,30 +419,40 @@ test("dashboard links open the requested event and preselect its booking filter"
   assert.doesNotMatch(bookingsHtml, /Other guest/);
 });
 
-test("the guest list and workbook show the correct arrival dropdown for each purchase", async () => {
+test("the guest list shows check-in controls and arrivals while the workbook retains its arrival dropdowns", async () => {
   const { Workbook } = require("exceljs");
   const React = require("react");
   const { renderToStaticMarkup } = require("react-dom/server");
   const eventId = "2d44c5b4-ee25-4cb1-90ad-418392eacf56";
   const name = "Night Market & Friends";
+  const scannedAt = "2026-12-08T12:34:56.000Z";
   const guests = [
-    { id: "ticket", buyer: "=1+1", email: "ticket@example.test", ticketName: "Balcony", tableLabel: null, tableGuests: null, arrived: true, tableArrivalStatus: null },
-    { id: "table", buyer: "Table buyer", email: "table@example.test", ticketName: null, tableLabel: "Table 4", tableGuests: ['Lee, Ren', 'Ren "RJ"'], arrived: false, tableArrivalStatus: "partial" },
-    { id: "other", buyer: "Other ticket", email: "other@example.test", ticketName: "General", tableLabel: null, tableGuests: null, arrived: false, tableArrivalStatus: null },
+    { id: "ticket", buyer: "=1+1", email: "ticket@example.test", ticketName: "Balcony", tableLabel: null, tableGuests: null, arrived: true, scannedAt, tableArrivalStatus: null },
+    { id: "table", buyer: "Table buyer", email: "table@example.test", ticketName: null, tableLabel: "Table 4", tableGuests: ['Lee, Ren', 'Ren "RJ"'], arrived: false, scannedAt: null, tableArrivalStatus: "partial" },
+    { id: "other", buyer: "Other ticket", email: "other@example.test", ticketName: "General", tableLabel: null, tableGuests: null, arrived: false, scannedAt: null, tableArrivalStatus: null },
+    { id: "complete", buyer: "Checked-in table", email: "complete@example.test", ticketName: null, tableLabel: "Table 5", tableGuests: null, arrived: false, scannedAt: null, tableArrivalStatus: "complete" },
   ];
   const { default: GuestList } = loadTs("app/(app)/events/EventGuestList.tsx", {
     "next/navigation": { useRouter: () => ({ refresh() {} }) },
   });
   const markup = renderToStaticMarkup(React.createElement(GuestList, { guests, url: "/guests" }));
+  assert.match(markup, /aria-label="Search guests"/);
+  assert.match(markup, /aria-pressed="true"[^>]*>All<\/button>/);
+  assert.match(markup, /aria-pressed="false"[^>]*>Not Arrived<\/button>/);
+  assert.match(markup, /aria-pressed="false"[^>]*>Arrived<\/button>/);
   assert.match(markup, />Arrival<\/th>/);
-  assert.doesNotMatch(markup, /Ticket arrival/);
-  const ticketOptions = markup.match(/, Balcony"[^>]*>(.*?)<\/select>/)?.[1] ?? "";
-  assert.match(ticketOptions, />Not arrived<\/option><option value="true" selected="">Arrived<\/option>/);
-  assert.doesNotMatch(ticketOptions, /Partially arrived|All guests arrived/);
-  const tableOptions = markup.match(/, Table 4"[^>]*>(.*?)<\/select>/)?.[1] ?? "";
-  assert.match(tableOptions, />Not arrived<\/option>/);
-  assert.match(tableOptions, /value="partial" selected="">Partially arrived<\/option>/);
-  assert.match(tableOptions, />All guests arrived<\/option>/);
+  assert.doesNotMatch(markup, /<select\b/);
+  const [, arrivedTicket, partialTable, waitingTicket, arrivedTable] = markup.match(/<tr\b[^>]*>.*?<\/tr>/gs);
+  assert.match(arrivedTicket, /bg-emerald-50/);
+  assert.match(arrivedTicket, /shadow-\[inset_4px/);
+  assert.ok(arrivedTicket.includes(scannedAt));
+  assert.doesNotMatch(arrivedTicket, />Check in<\/button>/);
+  assert.match(partialTable, /Partially arrived/);
+  assert.match(partialTable, /aria-label="Check in for Table buyer, Table 4"[^>]*>Check in<\/button>/);
+  assert.match(waitingTicket, /aria-label="Check in for Other ticket, General"[^>]*>Check in<\/button>/);
+  assert.doesNotMatch(partialTable + waitingTicket, /bg-emerald-50/);
+  assert.match(arrivedTable, /bg-emerald-50/);
+  assert.match(arrivedTable, /All guests arrived/);
 
   const { GET } = loadTs("app/api/events/[id]/guests/route.ts", {
     "@/lib/auth": { getProfile: async () => ({ id: "host-a" }) },
@@ -477,6 +487,7 @@ test("the guest list and workbook show the correct arrival dropdown for each pur
   assert.equal(sheet.getCell("F3").value, "Arrived");
   assert.equal(sheet.getCell("F4").value, "Partially arrived");
   assert.equal(sheet.getCell("F5").value, "Not arrived");
+  assert.equal(sheet.getCell("F6").value, "All guests arrived");
   for (const cell of ["F3", "F5"]) {
     assert.equal(sheet.getCell(cell).dataValidation.type, "list");
     assert.deepEqual(sheet.getCell(cell).dataValidation.formulae, ['"Arrived,Not arrived"']);
@@ -485,3 +496,60 @@ test("the guest list and workbook show the correct arrival dropdown for each pur
     '"Not arrived,Partially arrived,All guests arrived"',
   ]);
 });
+
+
+test("profile QR check-in resolves the ticket's event and enforces host ownership", async (t) => {
+  const { sqlite } = fixture(t);
+  const itemIds = [
+    "7f931447-031d-4d24-9e83-4743f5c0faa1",
+    "7f931447-031d-4d24-9e83-4743f5c0faa2",
+    "7f931447-031d-4d24-9e83-4743f5c0faa3",
+    "7f931447-031d-4d24-9e83-4743f5c0faa4",
+  ];
+  sqlite.exec(
+    "update event set status = 'published', event_name = event_id;" +
+    "alter table event_ticket add column name text default 'Admission';" +
+    "create table profiles (id text primary key, name text);" +
+    "insert into profiles values ('guest-a', 'Guest A'), ('guest-b', 'Guest B'), ('guest-e', 'Guest E');" +
+    "create table ticket_attendance (reservation_item_id text primary key, arrived boolean, scanned_at text);"
+  );
+  const rename = sqlite.prepare("update reservation_item set reservation_item_id = ? where reservation_item_id = ?");
+  ["item-1", "item-4", "item-8", "item-5"].forEach((id, index) => rename.run(itemIds[index], id));
+  sqlite.function("statement_timestamp", () => "2026-12-14T10:00:00.000Z");
+
+  const db = drizzle(async (query, params) => {
+    const bindings = Object.fromEntries(params.map((value, index) => ["$" + (index + 1), typeof value === "boolean" ? Number(value) : value]));
+    // SQLite can exercise the real predicates and writes, but not the PostgreSQL row-lock syntax.
+    const statement = sqlite.prepare(query.replace(/ for share of .+$/i, ""));
+    statement.setReturnArrays(true);
+    return { rows: statement.all(bindings) };
+  });
+  db.transaction = async (callback) => callback(db);
+
+  let hostId = "host-a";
+  const mocks = { "@/db": { db }, "@/lib/auth": { getProfile: async () => hostId ? { id: hostId } : null } };
+  const { POST } = loadTs("app/api/ticket/check-in/route.ts", mocks);
+  const scan = (itemId) => POST(new Request("https://example.test/api/ticket/check-in", {
+    method: "POST", body: JSON.stringify({ itemId })
+  }));
+
+  for (const [index, eventName] of [[0, "event-a"], [1, "event-b"]]) {
+    const response = await scan(itemIds[index]);
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).eventName, eventName);
+  }
+
+  assert.equal((await scan(itemIds[0])).status, 409);
+  sqlite.exec("update event set status = 'cancelled' where event_id = 'event-b'");
+  assert.equal((await scan(itemIds[1])).status, 404);
+  for (const index of [2, 3]) {
+    const response = await scan(itemIds[index]);
+    assert.equal(response.status, 404);
+    assert.deepEqual(await response.json(), { status: "invalid_ticket" });
+  }
+  assert.equal((await scan("not-a-uuid")).status, 400);
+  hostId = null;
+  assert.equal((await scan(itemIds[0])).status, 401);
+  assert.equal(sqlite.prepare("select count(*) as count from ticket_attendance").get().count, 2);
+});
+
