@@ -1,6 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { and, eq, or } from "drizzle-orm";
+import { and, eq, not, or } from "drizzle-orm";
 import { db } from "@/db";
 import {
   event,
@@ -12,7 +12,7 @@ import {
 } from "@/db/schema";
 import { verifyUser } from "@/lib/auth";
 import { sendPushToProfile } from "@/lib/push";
-import { tableHoldExpired } from "@/lib/table-holds";
+import { tableHoldExpired, unpaidTicketHold } from "@/lib/table-holds";
 
 export async function decideReservation(
   reservationId: string,
@@ -46,6 +46,7 @@ export async function decideReservation(
       and(
         eq(reservation.reservationId, reservationId),
         eq(event.hostId, profile.id),
+        not(unpaidTicketHold),
       ),
     )
     .limit(1);

@@ -7,7 +7,7 @@ import {
   reservation,
   reservationItem,
 } from "@/db/schema";
-import { tableHoldExpired } from "@/lib/table-holds";
+import { tableHoldExpired, ticketHoldExpired } from "@/lib/table-holds";
 
 const activeReservation = inArray(reservation.status, ["Pending", "Confirmed"]);
 
@@ -30,6 +30,7 @@ export function reservedEventSeats(
       and(
         eq(reservation.reservationId, reservationItem.reservationId),
         activeReservation,
+        not(ticketHoldExpired),
       ),
     )
     .where(eq(eventTicket.eventId, eventId))

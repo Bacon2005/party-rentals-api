@@ -12,9 +12,9 @@ import {
 import { getProfile } from "@/lib/auth";
 import {
   effectiveReservationStatus,
-  tableHoldDeadline,
+  paymentHoldDeadline,
   tableHoldExpired,
-  tablePaymentSubmitted,
+  reservationPaymentSubmitted,
 } from "@/lib/table-holds";
 
 const itemIdSchema = z.string().uuid();
@@ -59,8 +59,8 @@ export async function GET(req: Request) {
       capacity: eventTable.capacity,
       unitPrice: reservationItem.unitPrice,
       guestNames: tableReservationGuests.names,
-      paymentSubmitted: tablePaymentSubmitted,
-      deadline: tableHoldDeadline,
+      paymentSubmitted: reservationPaymentSubmitted,
+      deadline: paymentHoldDeadline,
     })
     .from(reservationItem)
     .innerJoin(reservation, eq(reservation.reservationId, reservationItem.reservationId))
@@ -120,7 +120,7 @@ export async function DELETE(req: Request) {
     }
 
     const [hold] = await tx
-      .select({ paymentSubmitted: tablePaymentSubmitted, expired: tableHoldExpired })
+      .select({ paymentSubmitted: reservationPaymentSubmitted, expired: tableHoldExpired })
       .from(reservationItem)
       .innerJoin(reservation, eq(reservation.reservationId, reservationItem.reservationId))
       .where(eq(reservationItem.reservationItemId, itemId.data));
