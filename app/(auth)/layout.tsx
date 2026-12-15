@@ -20,11 +20,11 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <main className="h-dvh overflow-hidden bg-white">
+    <>
       <Suspense fallback={null}>
         <RedirectIfLoggedIn />
       </Suspense>
       <AuthShell>{children}</AuthShell>
-    </main>
+    </>
   );
 }
