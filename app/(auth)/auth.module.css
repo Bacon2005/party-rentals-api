@@ -1,0 +1,461 @@
+.shell {
+  --ink: #0b1c3a;
+  --muted: #62596d;
+  --paper: #fff;
+  --input: #fff;
+  --line: #8b8098;
+  --rule: #e6deed;
+  --accent: #6929ec;
+  --link: #5821c0;
+  --focus: #7137e7;
+  --error: #a8183e;
+  --error-surface: #fff0f3;
+  --page-gutter: clamp(1.25rem, 5vw, 5rem);
+  --swap-duration: 540ms;
+  --swap-easing: cubic-bezier(0.55, 0, 0.2, 1);
+  --wordmark-duration: 240ms;
+  --auth-reveal-delay: 90ms;
+  --auth-reveal-duration: 180ms;
+
+  display: flow-root;
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  accent-color: var(--accent);
+}
+
+:global([data-theme="dark"]) .shell {
+  --ink: #fbf6ff;
+  --muted: #c3b8d0;
+  --paper: #1c1628;
+  --input: #252031;
+  --line: #797085;
+  --rule: #3a3047;
+  --link: #d3baff;
+  --focus: #c5a3ff;
+  --error: #ffc0ce;
+  --error-surface: #3d2333;
+}
+
+.shell ::selection {
+  background: #dfcbff;
+  color: #210d46;
+}
+
+.shell :is(a, button, input):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.account {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  min-width: 0;
+  min-height: 100dvh;
+  padding-inline: var(--page-gutter);
+}
+
+.accountContent,
+.footer {
+  width: min(100%, 28rem);
+}
+
+.accountContent {
+  align-self: center;
+  padding-block: clamp(1.75rem, 5vh, 3.25rem);
+}
+
+.brand {
+  margin-bottom: clamp(1.375rem, 3vh, 1.875rem);
+}
+
+.brand img {
+  width: min(100%, 14rem);
+  height: auto;
+}
+
+.title {
+  font-size: clamp(1.875rem, 3.5vw, 2.75rem);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.intro {
+  margin-top: 0.75rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+  margin-top: clamp(1.375rem, 3.4vh, 2rem);
+}
+
+.field,
+.fieldPair {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.fieldPair {
+  gap: 1rem;
+}
+
+.field label {
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.fieldControl {
+  position: relative;
+}
+
+.fieldControl svg {
+  position: absolute;
+  inset-inline-start: 0.875rem;
+  top: 50%;
+  color: var(--muted);
+  pointer-events: none;
+  translate: 0 -50%;
+}
+
+.field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0.625rem 0.8rem;
+  padding-inline-start: 2.625rem;
+  border: 1px solid var(--line);
+  border-radius: 0.625rem;
+  background: var(--input);
+  color: var(--ink);
+  caret-color: var(--focus);
+  font-size: 1rem;
+}
+
+.hint,
+.consent {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.consent input {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+.consent a,
+.switchPrompt a {
+  color: var(--link);
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.consent a:hover,
+.switchPrompt a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.submit {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: 0.625rem;
+  min-height: 3rem;
+  margin-top: 0.2rem;
+  padding: 0.65rem 0.95rem;
+  border-radius: 0.625rem;
+  background: var(--accent);
+  color: white;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.submit::before {
+  content: "";
+}
+
+.submit svg {
+  justify-self: end;
+}
+
+.submit:hover:not(:disabled) {
+  background: #5020b5;
+  cursor: pointer;
+}
+
+.submit:disabled {
+  background: #574280;
+  cursor: wait;
+}
+
+.error {
+  padding: 0.75rem 0.875rem;
+  border-radius: 0.625rem;
+  background: var(--error-surface);
+  color: var(--error);
+  font-size: 0.875rem;
+}
+
+.switchPrompt {
+  margin-top: 1.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.footer {
+  border-top: 1px solid var(--rule);
+}
+
+.footer nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (min-width: 35rem) {
+  .fieldPair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.showcase {
+  display: none;
+}
+
+@media (min-width: 60rem) {
+  .shell {
+    --wordmark-duration: var(--swap-duration);
+    --auth-reveal-delay: 385ms;
+    --auth-reveal-duration: 210ms;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .account {
+    grid-area: 1 / 2;
+    translate: 0 0;
+  }
+
+  .shell[data-auth-mode="sign-up"] .account {
+    translate: -100% 0;
+  }
+
+  .brand img {
+    width: min(100%, 18rem);
+  }
+
+  .showcase {
+    --panel-radius: 2.5rem;
+    display: grid;
+    grid-area: 1 / 1;
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    align-self: start;
+    min-height: max(36rem, 100dvh);
+    overflow: hidden;
+    border-radius: 0 var(--panel-radius) var(--panel-radius) 0;
+    background: linear-gradient(135deg, #21103e, #492099 52%, #150a2a);
+    color: #fff;
+    translate: 0 0;
+  }
+
+  .shell[data-auth-mode="sign-up"] .showcase {
+    border-radius: var(--panel-radius) 0 0 var(--panel-radius);
+    translate: 100% 0;
+  }
+
+  .bookingScene {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    padding: clamp(1.75rem, 3.45vw, 3.75rem);
+  }
+
+  .loginPhoto {
+    position: absolute;
+    inset: 0;
+  }
+
+  .loginPhoto img {
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .loginPhoto::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 59%, #05051dce 100%);
+    content: "";
+  }
+
+  .bookingStage {
+    position: relative;
+    min-height: 21rem;
+  }
+
+  .bookingCard {
+    position: absolute;
+    top: 6%;
+    left: 3%;
+    display: grid;
+    justify-items: start;
+    gap: 0.7rem;
+    width: min(64%, 23rem);
+    padding: clamp(0.875rem, 1.75vw, 1.4rem);
+    border-radius: 1rem;
+    background: #fff;
+    color: #111014;
+    box-shadow: 0 12px 30px #08051c68;
+    transform: rotate(-14deg);
+  }
+
+  .bookingCard:nth-child(2) {
+    top: 21%;
+    right: 1%;
+    left: auto;
+    transform: rotate(14deg);
+  }
+
+  .bookingTotal {
+    top: 65%;
+    left: 2%;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: clamp(0.75rem, 1.4vw, 1.15rem);
+    transform: rotate(-7deg);
+  }
+
+  .bookingIcon {
+    display: grid;
+    width: clamp(3.1rem, 7.6vw, 6rem);
+    aspect-ratio: 1;
+    place-items: center;
+    border-radius: 0.875rem;
+    background: #efe7ff;
+    color: #8a36ea;
+  }
+
+  .bookingIcon svg {
+    width: 62%;
+    height: 62%;
+  }
+
+  .bookingLabel {
+    color: #676268;
+    font-size: clamp(0.875rem, 1.57vw, 1.2rem);
+    font-weight: 650;
+    line-height: 1.25;
+  }
+
+  .bookingName {
+    margin: 0.125rem 0 0.25rem;
+    font-size: clamp(1.35rem, 2.85vw, 2.35rem);
+    font-weight: 750;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+
+  .bookingStatus {
+    min-width: min(100%, 7.75rem);
+    padding: 0.15rem 0.7rem;
+    border-radius: 2rem;
+    background: #c7ead6;
+    color: #15583a;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .showcaseCopy {
+    position: relative;
+  }
+
+  .showcaseCopy p:first-child {
+    font-size: clamp(2.25rem, 4vw, 4rem);
+    font-weight: 750;
+    letter-spacing: -0.04em;
+    line-height: 1.06;
+  }
+
+  .showcaseCopy p + p {
+    margin-top: 0.875rem;
+    color: #f2e8ff;
+    font-size: clamp(0.9375rem, 1.3vw, 1.125rem);
+    line-height: 1.5;
+  }
+
+  .signUpPhoto {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+
+  .signUpPhoto img {
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .shell[data-auth-mode="sign-up"] .signUpPhoto {
+    clip-path: inset(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shell[data-auth-motion] .formView {
+    animation: form-in var(--auth-reveal-duration) ease-in-out var(--auth-reveal-delay) both;
+  }
+
+  @media (min-width: 60rem) {
+    .account {
+      transition: translate var(--swap-duration) var(--swap-easing);
+    }
+
+    .showcase {
+      transition:
+        translate var(--swap-duration) var(--swap-easing),
+        border-radius var(--swap-duration) var(--swap-easing);
+    }
+
+    .signUpPhoto {
+      transition: clip-path 325ms var(--swap-easing) 110ms;
+    }
+
+  }
+}
+
+@keyframes form-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+

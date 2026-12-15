@@ -1,30 +1,28 @@
-"use client";
-
-import { usePathname } from "next/navigation";
-import { AuthCard } from "./auth-card";
-import { LoginHero } from "./login/login-form";
-import { SignUpHero } from "./sign-up/sign-up-form";
-import styles from "./auth-transition.module.css";
+import Image from "next/image";
+import Link from "next/link";
+import partyLinkLogo from "@/components/assets/images/Name.png";
+import { AuthTransition } from "./auth-transition";
+import { BookingShowcase } from "./booking-showcase";
+import styles from "./auth.module.css";
 
 export function AuthShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  const isSignUp = pathname.startsWith("/sign-up");
-
   return (
-    <div className="relative isolate h-full overflow-x-clip">
-      <aside
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-y-0 left-0 hidden w-1/2 overflow-hidden lg:block ${styles.hero} ${isSignUp ? styles.heroOnRight : ""}`}
-      >
-        <LoginHero />
-        <div className={`absolute inset-0 ${styles.signUpImage}`}>
-          <SignUpHero />
+    <AuthTransition>
+      <div className={styles.account}>
+        <div className={styles.accountContent}>
+          <header className={styles.brand} data-auth-wordmark>
+            <Image src={partyLinkLogo} alt="Party Link" width={290} />
+          </header>
+          <main>{children}</main>
         </div>
-      </aside>
-      <div className="relative h-full overflow-y-auto [scrollbar-color:#737373_transparent] [scrollbar-gutter:stable]">
-        <AuthCard isSignUp={isSignUp} />
-        {children}
+        <footer className={styles.footer}>
+          <nav aria-label="Policies">
+            <Link href="/terms">Terms</Link>
+            <Link href="/privacy">Privacy</Link>
+          </nav>
+        </footer>
       </div>
-    </div>
+      <BookingShowcase />
+    </AuthTransition>
   );
 }
