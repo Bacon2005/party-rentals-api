@@ -211,38 +211,59 @@ test("the trend route returns the signed-in host's booking and guest totals by M
 test("confirming a booking updates earned revenue and invalidates the dashboard only once", async (t) => {
   const { mocks, dashboard } = fixture(t);
   const paths = [];
-  let notifications = 0;
+  const notifications = [];
   const { decideReservation } = loadTs("app/(app)/bookings/actions.ts", {
     ...mocks,
     "@/lib/auth": { verifyUser: async () => ({ id: "host-a" }) },
     "@/lib/push": {
-      sendPushToProfile: async () => {
-        notifications++;
-      },
+      sendPushToProfile: async (...args) => notifications.push(args),
     },
     "next/cache": { revalidatePath: (value) => paths.push(value) },
   });
   assert.equal((await decideReservation("pending", "Confirmed")).ok, true);
   assert.equal(await dashboard.getTotalRevenue("host-a"), 7710.5);
   assert.deepEqual(paths, ["/bookings", "/dashboard"]);
-  assert.equal(notifications, 1);
+  assert.deepEqual(notifications, [[
+    "guest-b",
+    "Ticket reservation confirmed",
+    "Your reservation was confirmed.",
+    {
+      kind: "reservation-decision",
+      reservationId: "pending",
+      reservationItemId: "item-5",
+      recipientId: "guest-b",
+    },
+  ]]);
   assert.equal((await decideReservation("pending", "Confirmed")).ok, false);
   assert.equal(await dashboard.getTotalRevenue("host-a"), 7710.5);
-  assert.equal(notifications, 1);
+  assert.equal(notifications.length, 1);
 });
 
 test("denying a booking earns nothing and another host cannot confirm it", async (t) => {
   const { mocks, dashboard } = fixture(t);
   let hostId = "host-b";
+  const notifications = [];
   const { decideReservation } = loadTs("app/(app)/bookings/actions.ts", {
     ...mocks,
     "@/lib/auth": { verifyUser: async () => ({ id: hostId }) },
-    "@/lib/push": { sendPushToProfile: async () => {} },
+    "@/lib/push": { sendPushToProfile: async (...args) => notifications.push(args) },
     "next/cache": { revalidatePath: () => {} },
   });
   assert.equal((await decideReservation("pending", "Confirmed")).ok, false);
+  assert.equal(notifications.length, 0);
   hostId = "host-a";
   assert.equal((await decideReservation("pending", "Denied")).ok, true);
+  assert.deepEqual(notifications, [[
+    "guest-b",
+    "Ticket reservation not approved",
+    "Your reservation was not approved.",
+    {
+      kind: "reservation-decision",
+      reservationId: "pending",
+      reservationItemId: "item-5",
+      recipientId: "guest-b",
+    },
+  ]]);
   assert.equal(await dashboard.getTotalRevenue("host-a"), 1710.5);
 });
 

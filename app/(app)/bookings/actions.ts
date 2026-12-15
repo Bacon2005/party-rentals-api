@@ -27,6 +27,7 @@ export async function decideReservation(
       itemType: reservationItem.itemType,
       itemId: reservationItem.reservationItemId,
       unitPrice: reservationItem.unitPrice,
+      eventName: event.eventName,
     })
     .from(reservation)
     .innerJoin(
@@ -129,12 +130,20 @@ export async function decideReservation(
   revalidatePath("/dashboard");
 
   // 3. Notify the guest
+  const kind = item.itemType === "table" ? "Table" : "Ticket";
+  const outcome = decision === "Confirmed" ? "confirmed" : "not approved";
   await sendPushToProfile(
     updated.attendeeId,
-    "Reservation update",
-    decision === "Confirmed"
-      ? "Your reservation has been confirmed."
-      : "Your reservation was not approved.",
+    `${kind} reservation ${outcome}`,
+    item.eventName
+      ? `Your reservation for ${item.eventName} was ${outcome}.`
+      : `Your reservation was ${outcome}.`,
+    {
+      kind: "reservation-decision",
+      reservationId: item.id,
+      reservationItemId: item.itemId,
+      recipientId: updated.attendeeId,
+    },
   );
   return { ok: true };
 }
