@@ -130,6 +130,8 @@ export async function PATCH(req: Request, ctx: Ctx) {
       eventName: d.name,
       description: d.description,
       location,
+      venueLatitude: d.venuePin === null ? null : d.venuePin?.latitude,
+      venueLongitude: d.venuePin === null ? null : d.venuePin?.longitude,
       capacity: d.capacity,
       startTime: d.startTime ? new Date(d.startTime) : undefined,
       endTime: d.endTime ? new Date(d.endTime) : undefined,

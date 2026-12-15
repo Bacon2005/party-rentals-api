@@ -109,6 +109,8 @@ export const event = pgTable(
     description: varchar("description"),
     capacity: integer("capacity"),
     location: varchar("location"),
+    venueLatitude: doublePrecision("venue_latitude"),
+    venueLongitude: doublePrecision("venue_longitude"),
     startTime: timestamp("start_time", { withTimezone: true }).notNull(),
     endTime: timestamp("end_time", { withTimezone: true }).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -127,6 +129,13 @@ export const event = pgTable(
       sql`${table.status} in ('draft', 'published', 'cancelled')`,
     ),
     check("event_capacity_check", sql`${table.capacity} >= 0`),
+    check(
+      "event_venue_pin_check",
+      sql`(${table.venueLatitude} is null and ${table.venueLongitude} is null) or
+        (${table.venueLatitude} is not null and ${table.venueLongitude} is not null
+          and ${table.venueLatitude} between -85.051129 and 85.051129
+          and ${table.venueLongitude} between -180 and 180)`,
+    ),
     check("event_time_check", sql`${table.endTime} > ${table.startTime}`),
   ],
 ).enableRLS();

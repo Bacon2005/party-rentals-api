@@ -80,6 +80,8 @@ export async function POST(req: Request) {
       eventName: d.name,
       description: d.description,
       location: d.location,
+      venueLatitude: d.venuePin?.latitude ?? null,
+      venueLongitude: d.venuePin?.longitude ?? null,
       capacity: d.capacity,
       startTime: new Date(d.startTime),
       endTime: new Date(d.endTime),
