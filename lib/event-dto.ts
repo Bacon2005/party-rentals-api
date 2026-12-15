@@ -10,6 +10,10 @@ const baseEvent = z.object({
   name: z.string().trim().min(1).max(200),
   description: z.string().max(2000).optional(),
   location: z.string().max(300).optional(),
+  venuePin: z.object({
+    latitude: z.number().min(-85.051129).max(85.051129),
+    longitude: z.number().min(-180).max(180),
+  }).nullable().optional(),
   capacity: z.number().int().min(0).optional(),
   startTime: z.string().datetime(),
   endTime: z.string().datetime(),
@@ -64,6 +68,9 @@ export function toEventDto(row: typeof event.$inferSelect) {
     description: row.description ?? "",
     totalEarned: row.totalEarned ?? 0,
     location: row.location ?? "",
+    venuePin: row.venueLatitude != null && row.venueLongitude != null
+      ? { latitude: row.venueLatitude, longitude: row.venueLongitude }
+      : null,
     capacity: row.capacity ?? 0,
     startTime: row.startTime.toISOString(),
     endTime: row.endTime.toISOString(),
