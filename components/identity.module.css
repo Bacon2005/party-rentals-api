@@ -1,0 +1,101 @@
+.surface {
+  --line: color-mix(in srgb, var(--link) 15%, var(--border-color));
+  --muted: #56688f;
+  --tint: #eee6ff;
+  --danger: #c02743;
+  color: var(--dashboard);
+  background: var(--cards);
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+:global([data-theme="dark"]) .surface {
+  --muted: #b2bddb;
+  --tint: #393054;
+  --danger: #ff98a7;
+}
+
+.surface :is(a, button, input, select):focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 3px;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.5rem;
+  aspect-ratio: 1;
+  border-radius: 0.95rem;
+  background: var(--tint);
+  color: var(--link);
+}
+
+.primary, .secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.625rem;
+  padding: 0.55rem 1.2rem;
+  border-radius: 999px;
+  border: 1px solid var(--link);
+  color: var(--link);
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.primary {
+  border-color: var(--form-button);
+  background: var(--form-button);
+  color: white;
+}
+
+@media (hover: hover) {
+  .primary:not(:disabled):hover {
+    background: var(--hover);
+    border-color: var(--hover);
+  }
+
+  .secondary:not(:disabled):hover {
+    background: var(--tint);
+  }
+}
+
+.primary:disabled, .secondary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.field {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.875rem;
+  margin-top: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.625rem;
+  border: 1px solid color-mix(in srgb, var(--muted) 55%, var(--line));
+  background-color: var(--cards);
+  font-weight: 400;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+@media (min-width: 48rem) {
+  .field { font-size: 0.875rem; }
+}
+
+@media (pointer: coarse) {
+  .primary, .secondary { min-height: 2.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary, .secondary { transition: none; }
+}
