@@ -106,7 +106,7 @@ export default function ProfileForm({
                 type="button"
                 onClick={() => fileRef.current?.click()}
                 aria-label="Change profile photo"
-                className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border border-border-color bg-background shadow-sm hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-form-button"
+                className="absolute -bottom-1 -right-1 flex size-11 items-center justify-center rounded-full border border-border-color bg-background shadow-sm hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-form-button lg:size-7"
               >
                 <Camera className="h-3.5 w-3.5" aria-hidden />
               </button>
@@ -200,7 +200,7 @@ export default function ProfileForm({
           </div>
         </div>
 
-        <div className="mt-4 flex items-center justify-end gap-3">
+        <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
           {state && !state.fieldErrors && (
             <p
               role="status"

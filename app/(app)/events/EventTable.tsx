@@ -27,7 +27,7 @@ const HEADERS = [
 
 export default function EventsTable({ events, selectedId, onSelect }: Props) {
   return (
-    <div className="overflow-x-auto">
+    <div className="records">
       <table className="bg-white w-full min-w-200 border-collapse">
         <thead>
           <tr>
@@ -53,8 +53,8 @@ export default function EventsTable({ events, selectedId, onSelect }: Props) {
               <tr
                 key={e.id}
                 onClick={() => onSelect(e.id)}
-                className={`cursor-pointer hover:bg-slate-200 ${
-                  e.id === selectedId ? "bg-slate-50" : ""
+                className={`event-row cursor-pointer hover:bg-slate-100 ${
+                  e.id === selectedId ? "lg:bg-background" : ""
                 }`}
               >
                 <td className={td}>
@@ -65,26 +65,29 @@ export default function EventsTable({ events, selectedId, onSelect }: Props) {
                       className="h-12 w-12 shrink-0 rounded-lg"
                     />
                     <div className="min-w-0">
-                      <div className="text-sm font-semibold">{e.name}</div>
+                      <button type="button" className="cursor-pointer text-left text-sm font-semibold text-dashboard hover:text-primary"
+                        onClick={(ev) => { ev.stopPropagation(); onSelect(e.id); }}>
+                        {e.name}
+                      </button>
                       <div className="line-clamp-2 max-w-40 text-[11px] text-slate-500">
                         {e.description}
                       </div>
                     </div>
                   </div>
                 </td>
-                <td className={td}>
+                <td className={`${td} record-wide`}>
                   <EventSchedule start={e.startTime} end={e.endTime} />
                 </td>
-                <td className={td}>
+                <td className={`${td} record-wide`}>
                   <div className="flex items-center gap-1.5">
                     <MapPin className="h-3.5 w-3.5" />
                     {e.location}
                   </div>
                 </td>
-                <td className={td}>{e.bookings}</td>
-                <td className={td}>{e.guests}</td>
-                <td className={td}>₱{e.revenue.toLocaleString()}</td>
-                <td className={td}>
+                <td data-label="Bookings" className={td}>{e.bookings}</td>
+                <td data-label="Guests" className={td}>{e.guests}</td>
+                <td data-label="Revenue" className={td}>₱{e.revenue.toLocaleString()}</td>
+                <td className={`${td} record-status`}>
                   <EventStatusBadge status={e.status} />
                 </td>
                 {/* <td className={td}>

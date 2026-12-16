@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Sidebar } from "@/components/sidebar";
 import { Header } from "@/components/header";
 import { connection } from "next/server";
+import "./records.css";
 
 async function RequireUser() {
   await connection();
@@ -22,7 +23,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <RequireUser />
       </Suspense>
 
-      <Suspense fallback={<div aria-hidden="true" className="w-60 shrink-0 bg-sidebar-background" />}>
+      <Suspense fallback={<div aria-hidden="true" className="hidden w-60 shrink-0 bg-sidebar-background lg:block" />}>
         <Sidebar />
       </Suspense>
 
@@ -30,7 +31,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col bg-background">
         <Header />
         {/* only this area scrolls; the sidebar and header stay put */}
-        <main className="flex-1 overflow-y-auto p-6">{children}</main>
+        <main className="workspace min-h-0 flex-1 overflow-y-auto px-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-5 lg:p-6">{children}</main>
       </div>
     </div>
   );

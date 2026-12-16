@@ -60,7 +60,7 @@ export default function AnalyticsFilters({ filters, options }: Props) {
 
   return (
     <div
-      className={`grid gap-4 rounded-xl bg-cards border border-border-color p-5 sm:grid-cols-2 lg:grid-cols-2 ${
+      className={`grid grid-cols-1 gap-4 rounded-xl bg-cards border border-border-color p-4 sm:p-5 sm:grid-cols-2 ${
         isPending ? "opacity-60" : ""
       }`}
     >

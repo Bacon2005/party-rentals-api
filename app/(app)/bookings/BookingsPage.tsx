@@ -5,6 +5,7 @@ import type { Booking, BookingEvent, BookingFilterState, BookingStatusFilter } f
 import BookingFilters from "./BookingsFilters";
 import BookingsTable from "./BookingsTable";
 import BookingDetails from "./BookingDetails";
+import { DetailsPanel } from "@/components/details-panel";
 
 const PAGE_SIZE = 10;
 const statusFilters: BookingStatusFilter[] = ["Active", "Pending", "Confirmed", "Denied"];
@@ -30,6 +31,7 @@ export default function BookingsPage({
     status: "Active",
   });
   const [page, setPage] = useState(1);
+  const [requested, setRequested] = useState(false);
   const [selectedId, setSelectedId] = useState<string | undefined>(
     () => bookings.find(
       (booking) =>
@@ -138,8 +140,8 @@ export default function BookingsPage({
       <div
         className={`grid items-start gap-4 ${selected ? "lg:grid-cols-[minmax(0,1fr)_300px]" : ""}`}
       >
-        <section className="min-w-0 rounded-xl bg-cards border border-border-color p-5">
-          <div role="group" aria-label="Booking status" className="mb-4 flex flex-wrap gap-2">
+        <section className="min-w-0 rounded-xl bg-cards border border-border-color p-3 sm:p-5">
+          <div role="group" aria-label="Booking status" className="mb-4 grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
             {statusFilters.map((status) => {
               const isSelected = selectedStatus === status;
               return (
@@ -151,7 +153,7 @@ export default function BookingsPage({
                     setFilters((current) => ({ ...current, status }));
                     setPage(1);
                   }}
-                  className={`inline-flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-active ${
+                  className={`inline-flex cursor-pointer items-center justify-between gap-1 rounded-lg px-2 py-2 text-sm font-medium sm:gap-2 sm:px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-active ${
                     isSelected
                       ? "bg-active text-white"
                       : "text-dashboard-text hover:bg-slate-100 hover:text-dashboard"
@@ -172,7 +174,7 @@ export default function BookingsPage({
           <BookingsTable
             bookings={pageBookings}
             selectedId={selectedId}
-            onSelect={setSelectedId}
+            onSelect={(id) => { setSelectedId(id); setRequested(true); }}
           />
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
             <span aria-live="polite">
@@ -210,13 +212,15 @@ export default function BookingsPage({
         </section>
 
         {selected && (
-          <BookingDetails
-            booking={selected}
-            busy={isPending}
-            onClose={() => setSelectedId(undefined)}
-            onSendConfirmation={(b) => requestDecision(b, "Confirmed")}
-            onCancel={(b) => requestDecision(b, "Denied")}
-          />
+          <DetailsPanel label="Booking details" requested={requested} onClose={() => setSelectedId(undefined)}>
+            <BookingDetails
+              booking={selected}
+              busy={isPending}
+              onClose={() => setSelectedId(undefined)}
+              onSendConfirmation={(b) => requestDecision(b, "Confirmed")}
+              onCancel={(b) => requestDecision(b, "Denied")}
+            />
+          </DetailsPanel>
         )}
       </div>
 

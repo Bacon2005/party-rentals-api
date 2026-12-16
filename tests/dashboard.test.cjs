@@ -535,7 +535,9 @@ test("profile QR check-in resolves the ticket's event and enforces host ownershi
     "create table ticket_attendance (reservation_item_id text primary key, arrived boolean, scanned_at text);"
   );
   const rename = sqlite.prepare("update reservation_item set reservation_item_id = ? where reservation_item_id = ?");
-  ["item-1", "item-4", "item-8", "item-5"].forEach((id, index) => rename.run(itemIds[index], id));
+  ["item-1", "item-4", "item-8", "item-5"].forEach((id, index) => {
+    rename.run(itemIds[index], id);
+  });
   sqlite.function("statement_timestamp", () => "2026-12-14T10:00:00.000Z");
 
   const db = drizzle(async (query, params) => {

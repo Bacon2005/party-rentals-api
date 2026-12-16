@@ -1,7 +1,7 @@
 // Shared styling tokens used across the settings forms so cards, inputs, and buttons stay
 // visually consistent throughout the page.
 export const cardClass =
-  "rounded-lg border border-border-color bg-background p-5";
+  "min-w-0 rounded-lg border border-border-color bg-background p-3 sm:p-5";
 export const cardTitleClass = "text-base font-semibold text-dashboard";
 export const cardSubtitleClass = "mt-0.5 text-sm text-dashboard-text";
 export const labelClass = "mb-1 block text-xs text-dashboard-text";

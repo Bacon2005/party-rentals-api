@@ -145,7 +145,7 @@ export default function EventGuestList({
   return (
     <section
       aria-labelledby="guest-list-heading"
-      className="min-w-0 rounded-xl border border-border-color bg-cards p-5"
+      className="min-w-0 rounded-xl border border-border-color bg-cards p-3 sm:p-5"
     >
       <h3 id="guest-list-heading" className="text-lg font-semibold text-slate-900">
         Guest list
@@ -203,7 +203,7 @@ export default function EventGuestList({
           {guests.length ? "No guests match your filters." : "No confirmed bookings yet."}
         </p>
       ) : (
-        <div className="mt-4 overflow-x-auto">
+        <div className="records mt-4">
           <table className="w-full border-collapse text-left text-sm text-slate-900">
             <thead className="bg-slate-100 text-xs text-slate-600">
               <tr>
@@ -228,7 +228,7 @@ export default function EventGuestList({
                 return (
                   <tr
                     key={guest.id}
-                    className={`align-top ${arrived ? "bg-emerald-50 dark:bg-emerald-950/40" : ""}`}
+                    className={`guest-row align-top ${arrived ? "bg-emerald-50 dark:bg-emerald-950/40" : ""}`}
                   >
                     <td className={`px-3 py-3 ${arrived ? "shadow-[inset_4px_0_0_var(--color-emerald-500)]" : ""}`}>
                       <div className="font-medium">{guest.buyer}</div>
@@ -242,7 +242,7 @@ export default function EventGuestList({
                       </div>
                       {guest.ticketName ?? guest.tableLabel}
                     </td>
-                    <td className="px-3 py-3">
+                    <td data-label={isTicket ? undefined : "Table guests"} className="px-3 py-3">
                       {guest.tableGuests?.length ? (
                         <div className="whitespace-pre-wrap">
                           {guest.tableGuests.join("\n")}

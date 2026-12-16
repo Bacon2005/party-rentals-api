@@ -10,7 +10,7 @@
   --focus: #7137e7;
   --error: #a8183e;
   --error-surface: #fff0f3;
-  --page-gutter: clamp(1.25rem, 5vw, 5rem);
+  --page-gutter: clamp(1.125rem, 5vw, 5rem);
   --swap-duration: 540ms;
   --swap-easing: cubic-bezier(0.55, 0, 0.2, 1);
   --wordmark-duration: 240ms;
@@ -55,6 +55,7 @@
   min-width: 0;
   min-height: 100dvh;
   padding-inline: var(--page-gutter);
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 .accountContent,
@@ -234,6 +235,17 @@
 .footer a:hover {
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+
+@media (width < 35rem) {
+  .accountContent { padding-block: clamp(1.5rem, 4svh, 2.5rem); }
+  .switchPrompt { margin-top: 0.875rem; }
+  .switchPrompt a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  .consent { font-size: 0.875rem; }
 }
 
 @media (min-width: 35rem) {

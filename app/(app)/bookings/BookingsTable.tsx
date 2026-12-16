@@ -30,7 +30,7 @@ export default function BookingsTable({
   onSelect,
 }: Props) {
   return (
-    <div className="overflow-x-auto ">
+    <div className="records">
       <table className="bg-white w-full min-w-160 border-collapse">
         <thead>
           <tr>
@@ -60,9 +60,9 @@ export default function BookingsTable({
               <tr
                 key={b.id}
                 onClick={() => onSelect(b.id)}
-                className={`cursor-pointer ${
+                className={`booking-row cursor-pointer ${
                   b.id === selectedId
-                    ? "bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/40 dark:hover:bg-violet-950/55"
+                    ? "lg:bg-violet-50 hover:bg-violet-100 lg:dark:bg-violet-950/40 dark:hover:bg-violet-950/55"
                     : "hover:bg-slate-200"
                 }`}
               >
@@ -105,13 +105,13 @@ export default function BookingsTable({
                     </span>
                   </button>
                 </td>
-                <td className={td}>
+                <td className={`${td} record-wide`}>
                   <div className="font-medium">{b.event}</div>
                 </td>
                 <td className={td}>
                   <TypeBadge kind={b.kind} label={b.type} />
                 </td>
-                <td className={td}>{formatBookingGuests(b)}</td>
+                <td data-label="Guests" className={td}>{formatBookingGuests(b)}</td>
                 <td className={td}>₱{b.amount.toLocaleString()}</td>
                 <td className={td}>
                   <div>{b.bookingDate}</div>
@@ -119,7 +119,7 @@ export default function BookingsTable({
                     {b.bookingTime}
                   </div>
                 </td>
-                <td className={td}>
+                <td className={`${td} record-status`}>
                   <StatusBadge status={b.status} />
                 </td>
               </tr>

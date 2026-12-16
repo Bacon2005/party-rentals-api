@@ -27,7 +27,7 @@ export function UploadForm() {
         type="file"
         accept="image/jpeg,image/png,image/webp"
         required
-        className="border px-4 py-2"
+        className="min-h-11 w-full min-w-0 border px-3 py-2"
       />
       {state.message && <p role="alert">{state.message}</p>}
       <button

@@ -46,10 +46,10 @@ export function SummaryBox({
 
       <div className="min-w-0">
         <h3 className="text-sm text-[#6B7AA8] dark:text-dashboard-text">{title}</h3>
-        <p className="truncate text-3xl font-bold leading-tight text-foreground">
+        <p className="wrap-anywhere text-2xl font-bold leading-tight text-foreground sm:text-3xl">
           {stat}
         </p>
-        <div className="mt-1 flex items-center gap-2 text-xs">
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
           <span
             className={`flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-medium ${trendColor}`}
           >

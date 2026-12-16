@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -9,6 +9,8 @@ import {
   CalendarCheck,
   CalendarDays,
   Home,
+  Menu,
+  X,
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
@@ -24,7 +26,33 @@ const links = [
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
-export function Sidebar() {
+export function MobileMenu() {
+  const menu = useRef<HTMLDialogElement>(null);
+  const close = () => menu.current?.close();
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    desktop.addEventListener("change", close);
+    return () => desktop.removeEventListener("change", close);
+  }, []);
+
+  return (
+    <>
+      <button type="button" aria-label="Open navigation" aria-haspopup="dialog"
+        onClick={() => menu.current?.showModal()}
+        className="grid size-11 shrink-0 place-items-center rounded-lg text-foreground active:bg-cards lg:hidden">
+        <Menu size={23} />
+      </button>
+      <dialog ref={menu} aria-label="Main navigation"
+        className="m-0 h-dvh max-h-dvh w-72 max-w-[86vw] bg-sidebar-background p-0 backdrop:bg-black/50"
+        onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
+        <Sidebar onDismiss={close} />
+      </dialog>
+    </>
+  );
+}
+
+export function Sidebar({ onDismiss }: { onDismiss?: () => void }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
 
@@ -41,8 +69,8 @@ export function Sidebar() {
 
   return (
     <aside
-      className={`flex shrink-0 flex-col overflow-hidden bg-sidebar-background px-3 py-6 transition-[width] duration-300 ease-out motion-reduce:transition-none ${
-        collapsed ? "w-18" : "w-60"
+      className={`shrink-0 flex-col overflow-x-hidden overflow-y-auto bg-sidebar-background px-3 py-6 transition-[width] duration-300 ease-out motion-reduce:transition-none ${
+        onDismiss ? "flex h-full w-full" : collapsed ? "hidden w-18 lg:flex" : "hidden w-60 lg:flex"
       }`}
     >
       {/* top row: Name + toggle */}
@@ -54,6 +82,7 @@ export function Sidebar() {
         {!collapsed && (
           <Link
             href="/dashboard"
+            onClick={onDismiss}
             tabIndex={collapsed ? -1 : 0}
             aria-hidden={collapsed}
             className={`transition-opacity duration-200 ${
@@ -70,12 +99,12 @@ export function Sidebar() {
         )}
         <button
           type="button"
-          onClick={() => setCollapsed((c) => !c)}
-          aria-label={collapsed ? "Open sidebar" : "Close sidebar"}
-          aria-expanded={!collapsed}
-          className="grid size-9 place-items-center rounded-lg text-neutral-400 hover:cursor-pointer hover:bg-white/5 hover:text-white"
+          onClick={onDismiss ?? (() => setCollapsed((c) => !c))}
+          aria-label={onDismiss ? "Close navigation" : collapsed ? "Open sidebar" : "Close sidebar"}
+          aria-expanded={onDismiss ? undefined : !collapsed}
+          className="grid size-11 place-items-center rounded-lg text-neutral-400 hover:cursor-pointer hover:bg-white/5 hover:text-white lg:size-9"
         >
-          {collapsed ? (
+          {onDismiss ? <X size={22} /> : collapsed ? (
             <PanelLeftOpen className="size-5" />
           ) : (
             <PanelLeftClose className="size-5" />
@@ -90,9 +119,10 @@ export function Sidebar() {
             <Link
               key={href}
               href={href}
+              onClick={onDismiss}
               title={collapsed ? text : undefined}
               aria-current={active ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors max-lg:min-h-12 max-lg:text-base ${
                 active
                   ? "bg-active text-white"
                   : "text-neutral-400 hover:bg-white/5 hover:text-white"
