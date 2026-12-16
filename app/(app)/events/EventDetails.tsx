@@ -97,7 +97,7 @@ export default function EventDetails({ event, onClose }: Props) {
           className="flex items-center justify-center gap-2 rounded-lg border border-violet-200 dark:border-violet-800 px-2 py-2.5 text-xs font-medium text-violet-700 dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-950"
         >
           <Download className="h-4 w-4" aria-hidden="true" />
-          Download csv
+          Download Excel
         </a>
       </div>
       <button

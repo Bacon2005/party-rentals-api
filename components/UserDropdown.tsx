@@ -36,7 +36,7 @@ export function UserDropdown({ name, role, avatarUrl }: Props) {
   }, [open]);
 
   const itemClass =
-    "flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-neutral-700 hover:bg-neutral-100";
+    "flex min-h-11 w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-neutral-700 hover:bg-neutral-100";
 
   return (
     <div ref={ref} className="relative">
@@ -44,6 +44,7 @@ export function UserDropdown({ name, role, avatarUrl }: Props) {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
+        aria-label={`Account menu for ${name}, ${role}`}
         aria-expanded={open}
         className="flex items-center gap-3 rounded-lg p-1 pr-2 hover:bg-neutral-100"
       >
@@ -61,12 +62,12 @@ export function UserDropdown({ name, role, avatarUrl }: Props) {
             name.charAt(0).toUpperCase()
           )}
         </div>
-        <div className="text-left text-sm leading-tight">
-          <p className="font-semibold">{name}</p>
+        <div className="hidden max-w-48 text-left text-sm leading-tight sm:block">
+          <p className="truncate font-semibold">{name}</p>
           <p className="text-neutral-500">{role}</p>
         </div>
         <ChevronDown
-          className={`size-4 text-neutral-500 transition-transform ${
+          className={`hidden size-4 text-neutral-500 transition-transform sm:block ${
             open ? "rotate-180" : ""
           }`}
         />

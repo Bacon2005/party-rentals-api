@@ -40,7 +40,7 @@ export function ThemePicker({ collapsed }: { collapsed: boolean }) {
             setPosition({ left: bounds.left, bottom: window.innerHeight - bounds.top + 8 });
           }
         }}
-        className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-400 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-violet-400"
+        className="flex w-full cursor-pointer items-center max-lg:min-h-11 max-lg:text-base gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-400 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-violet-400"
       >
         <SunMoon className="size-5 shrink-0" />
         <span className={collapsed ? "sr-only" : "whitespace-nowrap"}>Theme</span>
@@ -66,7 +66,7 @@ export function ThemePicker({ collapsed }: { collapsed: boolean }) {
             type="button"
             aria-pressed={theme === value}
             onClick={() => chooseTheme(value)}
-            className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-violet-400 ${theme === value ? "bg-violet-500/10" : "hover:bg-slate-100"}`}
+            className={`flex w-full cursor-pointer items-center max-lg:min-h-11 gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-violet-400 ${theme === value ? "bg-violet-500/10" : "hover:bg-slate-100"}`}
           >
             <Icon className="size-4" />
             {label}

@@ -85,7 +85,7 @@ async function Content() {
 }
 export default function Page() {
   return (
-    <main className="mx-auto max-w-5xl space-y-5 p-6">
+    <main className="mx-auto max-w-5xl space-y-5 wrap-anywhere p-3 sm:p-6">
       <Link href="/dashboard" className="text-primary underline">
         Party Link dashboard
       </Link>

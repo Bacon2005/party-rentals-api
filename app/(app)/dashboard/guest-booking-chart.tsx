@@ -57,7 +57,7 @@ export default function BookingsGuestsChart() {
   }, [range, retryCount]);
 
   return (
-    <section className="w-full min-w-0 rounded-xl border border-border-color bg-cards p-5">
+    <section className="w-full min-w-0 rounded-xl border border-border-color bg-cards p-3 sm:p-5">
       {/* Header */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-4 bg-cards">
         <h2 className="text-xl font-bold text-foreground">
@@ -79,7 +79,7 @@ export default function BookingsGuestsChart() {
       </div>
 
       {/* Loading, error, empty, or chart */}
-      <div className="h-70 w-full">
+      <div className="h-60 w-full sm:h-70">
         {isLoading ? (
           <div className="flex h-full items-center justify-center">
             <p className="text-sm text-foreground/60">Loading analytics...</p>
@@ -108,7 +108,7 @@ export default function BookingsGuestsChart() {
             <BarChart
               data={data}
               margin={{ top: 8, right: 4, left: -12, bottom: 0 }}
-              barGap={6}
+              barGap="8%"
             >
               <CartesianGrid stroke="var(--border-color)" vertical horizontal />
 

@@ -28,21 +28,21 @@ export function RecentEventSkeleton() {
 export function TopBarSkeleton() {
   return (
     <div className="flex justify-end w-full">
-      <div className={`h-8 w-50 ${BAR}`}></div>
+      <div className={`size-10 rounded-full sm:h-8 sm:w-50 sm:rounded ${BAR}`}></div>
     </div>
   );
 }
 
 export function SummaryTotalSkeleton() {
   return (
-    <div className="flex flex-row justify-between">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {[0, 1, 2, 3].map((col) => (
-        <div key={col} className="flex w-full gap-3">
-          <div className={`h-20 w-20 ${BAR}`} />
-          <div className="flex flex-col gap-3">
+        <div key={col} className="flex min-w-0 gap-3">
+          <div className={`size-16 shrink-0 ${BAR}`} />
+          <div className="flex min-w-0 flex-1 flex-col gap-3">
             <div className={`h-5 w-20 ${BAR}`} />
             <div className={`h-5 w-10 ${BAR}`} />
-            <div className={`h-5 w-48 ${BAR}`} />
+            <div className={`h-5 w-full max-w-48 ${BAR}`} />
           </div>
         </div>
       ))}
@@ -266,7 +266,7 @@ export function BookingsSkeleton({
 }: BookingsSkeletonProps) {
   return (
     <div
-      className="flex flex-col gap-5 p-4"
+      className="flex flex-col gap-5"
       role="status"
       aria-busy="true"
       aria-label="Loading bookings"
@@ -274,10 +274,10 @@ export function BookingsSkeleton({
       {/* Header + filters */}
       <section className="rounded-2xl bg-white p-6">
         <div className={`${BAR} h-8 w-40`} />
-        <div className={`${BAR} mt-3 h-3.5 w-72`} />
+        <div className={`${BAR} mt-3 h-3.5 w-full max-w-72`} />
 
         <div className="mt-6 flex flex-wrap items-end gap-4">
-          <div className="flex-1 min-w-60">
+          <div className="flex-1 min-w-[min(100%,15rem)]">
             <div className={`${BAR} h-10 w-full rounded-lg`} />
           </div>
           <FilterSkeleton width="w-44" />
@@ -288,14 +288,14 @@ export function BookingsSkeleton({
 
       <div className="flex flex-col gap-5 lg:flex-row">
         {/* Table */}
-        <section className="min-w-0 flex-1 rounded-2xl bg-white p-5">
+        <section className="min-w-0 flex-1 overflow-hidden rounded-2xl bg-white p-5">
           <div className="mb-4 flex flex-wrap gap-2">
             {["w-16", "w-20", "w-24", "w-18"].map((width) => (
               <div key={width} className={`${BAR} h-9 ${width} rounded-lg`} />
             ))}
           </div>
           {/* Table header */}
-          <div className="flex items-center gap-4 rounded-lg bg-neutral-100 px-2 py-3">
+          <div className="hidden items-center gap-4 rounded-lg bg-neutral-100 px-2 py-3 2xl:flex">
             {COLUMNS.map((col) => (
               <div key={col.key} className={col.cell}>
                 <div className={`${BAR} h-3 ${col.label}`} />
@@ -304,12 +304,21 @@ export function BookingsSkeleton({
           </div>
 
           {/* Rows */}
-          <div className="mt-1 flex flex-col">
+          <div className="mt-1 hidden flex-col 2xl:flex">
             {Array.from({ length: rows }).map((_, i) => (
               <BookingRowSkeleton key={i} />
             ))}
           </div>
 
+          <div className="space-y-4 2xl:hidden">
+            {Array.from({ length: rows }).map((_, i) => (
+              <div key={i} className="space-y-3 border-t border-border-color pt-4">
+                <div className={`${BAR} h-5 w-2/3`} />
+                <div className={`${BAR} h-4 w-full`} />
+                <div className={`${BAR} h-4 w-1/2`} />
+              </div>
+            ))}
+          </div>
           {/* Footer: count + pagination */}
           <div className="mt-4 flex items-center justify-between">
             <div className={`${BAR} h-3 w-36`} />
@@ -321,7 +330,7 @@ export function BookingsSkeleton({
           </div>
         </section>
 
-        {showDetails && <BookingDetailsSkeleton />}
+        {showDetails && <div className="hidden lg:block"><BookingDetailsSkeleton /></div>}
       </div>
 
       <span className="sr-only">Loading bookings…</span>
@@ -398,8 +407,17 @@ export function EventsSkeleton() {
 
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className={loadingPanel}>
-            <div className="overflow-hidden">
-              <div className="min-w-200">
+            <div className="space-y-4 2xl:hidden">
+              {[0, 1, 2].map((row) => (
+                <div key={row} className="space-y-3 border-b border-border-color py-3">
+                  <div className={`${BAR} h-6 w-2/3`} />
+                  <div className={`${BAR} h-4 w-full`} />
+                  <div className={`${BAR} h-4 w-1/2`} />
+                </div>
+              ))}
+            </div>
+            <div className="hidden overflow-hidden 2xl:block">
+              <div className="min-w-0">
                 <div className={`${eventTableColumns} rounded-lg bg-slate-100 py-3`}>
                   {[0, 1, 2, 3, 4, 5, 6, 7].map((column) => (
                     <div key={column} className={`${BAR} h-3 w-3/4`} />
@@ -428,7 +446,7 @@ export function EventsSkeleton() {
             <div className={`${BAR} mt-4 h-3 w-28 max-w-full`} />
           </div>
 
-          <div className={loadingPanel}>
+          <div className={loadingPanel + " hidden lg:block"}>
             <div className="flex items-center justify-between gap-3">
               <div className={`${BAR} h-5 w-32`} />
               <div className={`${BAR} size-4 shrink-0`} />

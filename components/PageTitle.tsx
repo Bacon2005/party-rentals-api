@@ -24,6 +24,6 @@ function getTitle(pathname: string) {
 export function PageTitle() {
   const pathname = usePathname();
   return (
-    <h1 className="text-4xl font-bold text-foreground">{getTitle(pathname)}</h1>
+    <h1 className="text-[clamp(1.25rem,6vw,1.5rem)] font-bold text-foreground sm:text-3xl lg:text-4xl">{getTitle(pathname)}</h1>
   );
 }

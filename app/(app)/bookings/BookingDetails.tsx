@@ -12,7 +12,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import type { Booking } from "./types";
 import { formatBookingGuests } from "./toBookings";
 import { StatusBadge } from "./Badges";
@@ -37,12 +37,12 @@ function Row({
   value: ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between gap-2 py-1.5 text-xs">
-      <span className="flex items-center gap-2 text-slate-500 ">
+    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 py-1.5 text-xs">
+      <span className="flex shrink-0 items-center gap-2 text-slate-500 ">
         {icon}
         {label}
       </span>
-      <span className="text-right font-medium text-slate-900 ">{value}</span>
+      <span className="min-w-0 flex-[1_1_6rem] text-right font-medium text-slate-900">{value}</span>
     </div>
   );
 }
@@ -56,16 +56,7 @@ export default function BookingDetails({
 }: Props) {
   const ic = 14;
   const locked = busy || b.status !== "Pending";
-  const [paymentOpen, setPaymentOpen] = useState(false);
-
-  useEffect(() => {
-    if (!paymentOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setPaymentOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [paymentOpen]);
+  const payment = useRef<HTMLDialogElement>(null);
 
   return (
     <>
@@ -103,8 +94,8 @@ export default function BookingDetails({
               />
             )}
           </div>
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-bold text-slate-900 ">
                 {b.name}
               </span>
@@ -144,13 +135,13 @@ export default function BookingDetails({
           value={b.paymentMethod}
         />
 
-        <div className="mt-2 flex items-center justify-between text-xs">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="flex items-center gap-2 text-slate-500 ">
             <Ticket size={ic} />
             Booking ID
           </span>
-          <span className="flex min-w-30 items-center justify-between rounded-md bg-slate-100 px-2.5 py-2 font-medium text-slate-900 ">
-            #{b.id}
+          <span className="flex min-w-0 max-w-full items-center justify-between gap-2 rounded-md bg-slate-100 px-2.5 py-2 font-medium text-slate-900 ">
+            <span>#{b.id}</span>
             <button
               aria-label="Copy booking ID"
               onClick={() => navigator.clipboard?.writeText(`#${b.id}`)}
@@ -164,7 +155,7 @@ export default function BookingDetails({
         <h3 className="mb-2 text-xs font-bold text-slate-900 ">Actions</h3>
         <div className="flex flex-col gap-2">
           <button
-            onClick={() => setPaymentOpen(true)}
+            onClick={() => payment.current?.showModal()}
             className="flex items-center justify-center gap-2 rounded-lg bg-violet-600 py-2.5 text-xs font-semibold text-white hover:bg-violet-700"
           >
             <Banknote size={14} /> See Payment
@@ -185,55 +176,50 @@ export default function BookingDetails({
           </button>
         </div>
       </aside>
-      {paymentOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
-          onClick={() => setPaymentOpen(false)}
-        >
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="payment-proof-title"
-            className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-5 shadow-xl"
-            onClick={(event) => event.stopPropagation()}
+      <dialog
+        ref={payment}
+        aria-labelledby="payment-proof-title"
+        className="m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-2xl overflow-y-auto overscroll-contain rounded-xl bg-white p-0 text-dashboard backdrop:bg-black/60"
+        onClick={(e) => { if (e.currentTarget === e.target) e.currentTarget.close(); }}
+      >
+        <section className="relative p-5">
+          <button
+            onClick={() => payment.current?.close()}
+            aria-label="Close payment proof"
+            className="absolute right-3 top-3 rounded-full p-1 text-slate-500 hover:bg-slate-100"
           >
-            <button
-              onClick={() => setPaymentOpen(false)}
-              aria-label="Close payment proof"
-              className="absolute right-3 top-3 rounded-full p-1 text-slate-500 hover:bg-slate-100"
-            >
-              <X size={18} />
-            </button>
-            <h2
-              id="payment-proof-title"
-              className="mb-4 pr-8 text-base font-semibold text-slate-900"
-            >
-              {b.name}&apos;s Payment Screenshot
-            </h2>
-            {b.screenshotUrl ? (
-              <img
-                src={b.screenshotUrl}
-                alt={`${b.name}'s payment screenshot`}
-                className="mx-auto max-h-[75vh] w-full rounded-lg border border-slate-200 object-contain"
-              />
-            ) : (
-              <p className="py-12 text-center text-sm text-slate-500">
-                No payment screenshot has been submitted.
-              </p>
-            )}
-            <dl className="grid grid-cols-2 gap-2 text-sm">
-              <dt className="text-zinc-500">Item</dt>
-              <dd className="font-medium capitalize">
-                {b.event} (₱{b.amount})
-              </dd>
-              <dt className="text-zinc-500">Guests</dt>
-              <dd className="font-medium">{formatBookingGuests(b)}</dd>
-              <dt className="text-zinc-500">Status</dt>
-              <dd className="font-medium capitalize">{b.status}</dd>
-            </dl>
-          </section>
-        </div>
-      )}
+            <X size={18} />
+          </button>
+          <h2
+            id="payment-proof-title"
+            className="mb-4 pr-8 text-base font-semibold text-slate-900"
+          >
+            {b.name}&apos;s Payment Screenshot
+          </h2>
+          {b.screenshotUrl ? (
+            <img
+              src={b.screenshotUrl}
+              loading="lazy"
+              alt={`${b.name}'s payment screenshot`}
+              className="mx-auto max-h-[75vh] w-full rounded-lg border border-slate-200 object-contain"
+            />
+          ) : (
+            <p className="py-12 text-center text-sm text-slate-500">
+              No payment screenshot has been submitted.
+            </p>
+          )}
+          <dl className="grid grid-cols-2 gap-2 text-sm">
+            <dt className="text-zinc-500">Item</dt>
+            <dd className="font-medium capitalize">
+              {b.event} (₱{b.amount})
+            </dd>
+            <dt className="text-zinc-500">Guests</dt>
+            <dd className="font-medium">{formatBookingGuests(b)}</dd>
+            <dt className="text-zinc-500">Status</dt>
+            <dd className="font-medium capitalize">{b.status}</dd>
+          </dl>
+        </section>
+      </dialog>
     </>
   );
 }

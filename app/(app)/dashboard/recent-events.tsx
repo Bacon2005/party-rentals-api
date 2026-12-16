@@ -49,7 +49,7 @@ async function getRecentEvents(): Promise<RecentEvent[]> {
 
 const statusStyles: Record<EventStatus, string> = {
   Upcoming:
-    "bg-[#EFE7FF] dark:bg-violet-950 text-[#6C2CF5] dark:text-violet-300",
+    "bg-[#EFE7FF] dark:bg-violet-950 text-[#5821c0] dark:text-violet-300",
   Ongoing: "bg-[#E3F8EC] dark:bg-green-950 text-[#16A34A] dark:text-green-300",
 };
 
@@ -66,7 +66,7 @@ export async function RecentEvents() {
   await connection();
   const events = await getRecentEvents();
   return (
-    <section className="w-full min-w-0 rounded-xl border border-border-color bg-cards p-5">
+    <section className="w-full min-w-0 rounded-xl border border-border-color bg-cards p-3 sm:p-5">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-xl font-bold text-foreground">Recent Events</h2>
         <Link
@@ -77,7 +77,7 @@ export async function RecentEvents() {
         </Link>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="records">
         <table className="w-full min-w-205 border-collapse">
           <thead>
             <tr className="bg-[#F6F7FB] dark:bg-slate-800">
@@ -106,7 +106,7 @@ export async function RecentEvents() {
             {events.map((event) => (
               <tr
                 key={event.id}
-                className="border-b border-border-color last:border-0"
+                className="event-row border-b border-border-color last:border-0"
               >
                 <td className={td}>
                   <div className="flex items-center gap-3">
@@ -123,23 +123,23 @@ export async function RecentEvents() {
                     <span className="font-semibold">{event.name}</span>
                   </div>
                 </td>
-                <td className={`${td} text-[#6B7AA8] dark:text-dashboard-text`}>
+                <td className={`${td} record-wide text-dashboard-text`}>
                   <EventSchedule start={event.start} end={event.end} />
                 </td>
-                <td className={`${td} text-[#6B7AA8] dark:text-dashboard-text`}>
+                <td className={`${td} record-wide text-dashboard-text`}>
                   {event.location}
                 </td>
-                <td className={`${td} text-center`}>{event.bookings}</td>
-                <td className={`${td} text-center`}>{event.guests}</td>
-                <td className={td}>{peso.format(event.revenue)}</td>
-                <td className={`${td} text-center`}>
+                <td data-label="Bookings" className={`${td} text-center`}>{event.bookings}</td>
+                <td data-label="Guests" className={`${td} text-center`}>{event.guests}</td>
+                <td data-label="Revenue" className={td}>{peso.format(event.revenue)}</td>
+                <td className={`${td} text-center record-status`}>
                   <span
                     className={`inline-block min-w-21 rounded-md px-3 py-2 text-xs font-medium ${statusStyles[event.status]}`}
                   >
                     {event.status}
                   </span>
                 </td>
-                <td className={td}>
+                <td className={`${td} record-actions`}>
                   <div className="flex items-center justify-center gap-3">
                     <Link
                       href={`/events?event=${encodeURIComponent(event.id)}`}

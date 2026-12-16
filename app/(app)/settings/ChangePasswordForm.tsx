@@ -117,7 +117,7 @@ export default function ChangePasswordForm() {
           error={errors.confirmPassword}
         />
 
-        <div className="flex items-center justify-end gap-3 pt-1">
+        <div className="flex flex-wrap items-center justify-end gap-3 pt-1">
           {state && !state.fieldErrors && (
             <p
               role="status"

@@ -20,7 +20,7 @@ export default function TypeDonut({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-6">
+    <div className="flex flex-wrap items-center justify-center gap-6">
       <div className="relative h-52 w-52 shrink-0">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -44,7 +44,7 @@ export default function TypeDonut({
         </div>
       </div>
 
-      <ul className="min-w-0 flex-1 space-y-2 text-sm">
+      <ul className="min-w-0 grow basis-40 space-y-2 text-sm">
         {data.map((d, i) => (
           <li key={d.type} className="flex items-center gap-2">
             <span

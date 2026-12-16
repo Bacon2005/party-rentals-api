@@ -66,7 +66,7 @@ export default function EditEventModal({ event, onClose }: Props) {
         // A click on the dialog itself (not its content) is a click on the backdrop
         if (e.target === e.currentTarget) onClose();
       }}
-      className="m-auto w-full max-w-md rounded-xl bg-cards p-0 text-slate-900 backdrop:bg-black/50"
+      className="m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto overscroll-contain rounded-xl bg-cards p-0 text-slate-900 backdrop:bg-black/50"
     >
       <form onSubmit={handleSubmit} className="space-y-4 p-5">
         <div className="flex items-start justify-between">
@@ -123,7 +123,7 @@ export default function EditEventModal({ event, onClose }: Props) {
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label className={label} htmlFor="ev-start">
               Starts

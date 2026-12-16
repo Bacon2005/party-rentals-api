@@ -24,12 +24,12 @@ function Select({
   children: React.ReactNode;
 }) {
   return (
-    <label className="flex flex-col gap-1 text-xs text-slate-500 dark:text-slate-400">
+    <label className="flex min-w-0 flex-col gap-1 text-xs text-slate-500 dark:text-slate-400">
       {label}
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`${field} min-w-32.5`}
+        className={`${field} min-w-0 w-full`}
       >
         {children}
       </select>
@@ -48,8 +48,8 @@ export default function BookingFilters({
     onChange({ ...filters, ...patch });
 
   return (
-    <section className="rounded-xl p-5 bg-cards border border-border-color">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <section className="rounded-xl p-3 sm:p-5 bg-cards border border-border-color">
+      <div className="hidden flex-wrap items-start justify-between gap-3 sm:flex">
         <div>
           <h1 className="text-3xl font-bold text-slate-900">Search Bookings</h1>
         </div>
@@ -61,13 +61,14 @@ export default function BookingFilters({
         </button> */}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-end gap-3.5">
-        <div className="relative min-w-55 flex-1">
+      <div className="grid grid-cols-2 items-end gap-3 sm:mt-4 xl:grid-cols-[1.5fr_1fr_1fr_auto]">
+        <div className="relative col-span-2 min-w-0 xl:col-span-1">
           <Search
             size={16}
             className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
           />
           <input
+            aria-label="Search bookings"
             value={filters.search}
             onChange={(e) => set({ search: e.target.value })}
             placeholder="Search bookings..."
@@ -96,7 +97,7 @@ export default function BookingFilters({
             <option key={t}>{t}</option>
           ))}
         </Select>
-        <label className="flex flex-col gap-1 text-xs text-slate-500 dark:text-slate-400">
+        <label className="col-span-2 flex flex-col gap-1 text-xs text-slate-500 dark:text-slate-400 xl:col-span-1">
           Date Range
           <button
             type="button"
