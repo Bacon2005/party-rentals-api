@@ -20,8 +20,8 @@ export default function TypeDonut({
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-6">
-      <div className="relative h-52 w-52 shrink-0">
+    <div className="flex flex-wrap items-center justify-center gap-4 lg:gap-6">
+      <div className="relative size-32 shrink-0 sm:size-52">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
@@ -39,20 +39,20 @@ export default function TypeDonut({
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-2xl font-bold text-slate-900">{total}</span>
-          <span className="text-xs text-slate-500">Total Bookings</span>
+          <span className="text-xl font-bold text-slate-900 sm:text-2xl">{total}</span>
+          <span className="text-xs text-slate-500"><span className="hidden sm:inline">Total </span>Bookings</span>
         </div>
       </div>
 
-      <ul className="min-w-0 grow basis-40 space-y-2 text-sm">
+      <ul className="min-w-0 grow basis-36 space-y-3 text-sm lg:basis-40 lg:space-y-2">
         {data.map((d, i) => (
-          <li key={d.type} className="flex items-center gap-2">
+          <li key={d.type} className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span
               className="h-3 w-3 shrink-0 rounded-full"
               style={{ background: COLORS[i % COLORS.length] }}
             />
-            <span className="flex-1 truncate text-slate-600">{d.type}</span>
-            <span className="font-semibold text-slate-900">
+            <span className="flex-1 text-slate-600 max-sm:basis-[calc(100%-1.5rem)] lg:truncate">{d.type}</span>
+            <span className="font-semibold text-slate-900 max-sm:ml-5">
               {d.count} ({Math.round((d.count / total) * 100)}%)
             </span>
           </li>

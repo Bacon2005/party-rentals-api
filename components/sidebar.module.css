@@ -1,0 +1,40 @@
+.drawer::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+/* Reveal the same left-anchored layout as desktop, without resizing the text. */
+@media (prefers-reduced-motion: no-preference) {
+  .drawer[open] {
+    clip-path: inset(0);
+    transition: clip-path 300ms var(--ease-out);
+  }
+
+  .drawer[open]::backdrop {
+    opacity: 1;
+    transition: opacity 300ms var(--ease-out);
+  }
+
+  .drawer[open] aside :is(a, button) > span {
+    transition: opacity 200ms var(--default-transition-timing-function);
+  }
+
+  .drawer[open][data-closing] {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  .drawer[open][data-closing]::backdrop,
+  .drawer[open][data-closing] aside :is(a, button) > span {
+    opacity: 0;
+  }
+
+  @starting-style {
+    .drawer[open] {
+      clip-path: inset(0 100% 0 0);
+    }
+
+    .drawer[open]::backdrop,
+    .drawer[open] aside :is(a, button) > span {
+      opacity: 0;
+    }
+  }
+}

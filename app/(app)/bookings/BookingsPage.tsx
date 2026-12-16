@@ -95,6 +95,14 @@ export default function BookingsPage({
   const [decision, setDecision] = useState<BookingDecision | null>(null);
   const [error, setError] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const listRef = useRef<HTMLElement>(null);
+
+  function goToPage(next: number) {
+    setPage(next);
+    if (window.matchMedia("(width < 64rem)").matches) {
+      listRef.current?.scrollIntoView({ block: "start" });
+    }
+  }
   const denying = decision?.status === "Denied";
   const actionLabel = denying ? "Deny booking" : "Send confirmation";
 
@@ -140,8 +148,8 @@ export default function BookingsPage({
       <div
         className={`grid items-start gap-4 ${selected ? "lg:grid-cols-[minmax(0,1fr)_300px]" : ""}`}
       >
-        <section className="min-w-0 rounded-xl bg-cards border border-border-color p-3 sm:p-5">
-          <div role="group" aria-label="Booking status" className="mb-4 grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
+        <section ref={listRef} className="record-list min-w-0 rounded-xl bg-cards border border-border-color p-3 sm:p-5">
+          <div role="group" aria-label="Booking status" className="status-options mb-4 flex flex-wrap gap-2">
             {statusFilters.map((status) => {
               const isSelected = selectedStatus === status;
               return (
@@ -185,13 +193,13 @@ export default function BookingsPage({
             {pageCount > 1 && (
               <nav
                 aria-label="Bookings pagination"
-                className="flex items-center gap-2"
+                className="flex items-center gap-2 max-lg:w-full max-lg:justify-between max-lg:text-sm"
               >
                 <button
                   type="button"
                   className={pageButton}
                   disabled={currentPage === 1}
-                  onClick={() => setPage(currentPage - 1)}
+                  onClick={() => goToPage(currentPage - 1)}
                 >
                   Previous
                 </button>
@@ -202,7 +210,7 @@ export default function BookingsPage({
                   type="button"
                   className={pageButton}
                   disabled={currentPage === pageCount}
-                  onClick={() => setPage(currentPage + 1)}
+                  onClick={() => goToPage(currentPage + 1)}
                 >
                   Next
                 </button>

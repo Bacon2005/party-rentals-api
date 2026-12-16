@@ -3,6 +3,7 @@ import { formatBookingGuests } from "./toBookings";
 import { StatusBadge, TypeBadge } from "./Badges";
 import Image from "next/image";
 import noProfile from "@/components/assets/images/no-profile.jpg";
+import { ChevronRight, Users } from "lucide-react";
 
 interface Props {
   bookings: Booking[];
@@ -78,7 +79,7 @@ export default function BookingsTable({
                     }}
                     className="flex w-full cursor-pointer items-center gap-2.5 rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-active"
                   >
-                    <span className="h-10 w-10 shrink-0 rounded-full bg-slate-300">
+                    <span className="h-10 w-10 shrink-0 rounded-full lg:bg-slate-300">
                       {b.profileUrl ? (
                         <Image
                           src={b.profileUrl}
@@ -93,13 +94,18 @@ export default function BookingsTable({
                           width={96}
                           height={96}
                           alt=""
-                          className="h-10 w-10 rounded-full object-cover"
+                          className="hidden h-10 w-10 rounded-full object-cover lg:block"
                         />
                       )}
+                      {!b.profileUrl && (
+                        <span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-primary/10 text-sm font-bold text-primary lg:hidden">
+                          {b.name.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase() || "?"}
+                        </span>
+                      )}
                     </span>
-                    <span>
+                    <span className="min-w-0">
                       <span className="block font-medium">{b.name}</span>
-                      <span className="block text-[10px] text-slate-500">
+                      <span className="block text-[10px] text-slate-500 max-lg:truncate">
                         {b.email}
                       </span>
                     </span>
@@ -108,12 +114,15 @@ export default function BookingsTable({
                 <td className={`${td} record-wide`}>
                   <div className="font-medium">{b.event}</div>
                 </td>
-                <td className={td}>
+                <td className={`${td} booking-type`}>
                   <TypeBadge kind={b.kind} label={b.type} />
                 </td>
-                <td data-label="Guests" className={td}>{formatBookingGuests(b)}</td>
-                <td className={td}>₱{b.amount.toLocaleString()}</td>
-                <td className={td}>
+                <td data-label="Guests" className={`${td} booking-guests`}>
+                  <Users aria-hidden="true" className="size-3.5 shrink-0 lg:hidden" />
+                  <span className="sr-only">Guests </span>{formatBookingGuests(b)}
+                </td>
+                <td className={`${td} booking-amount`}>₱{b.amount.toLocaleString()}</td>
+                <td className={`${td} booking-date`}>
                   <div>{b.bookingDate}</div>
                   <div className="text-[10px] text-slate-500">
                     {b.bookingTime}
@@ -121,6 +130,7 @@ export default function BookingsTable({
                 </td>
                 <td className={`${td} record-status`}>
                   <StatusBadge status={b.status} />
+                  <ChevronRight aria-hidden="true" className="size-4 text-dashboard-text lg:hidden" />
                 </td>
               </tr>
             ))

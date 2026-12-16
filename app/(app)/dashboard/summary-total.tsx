@@ -23,10 +23,13 @@ export async function SummaryTotal() {
   const { totals, changes } = await getMonthlySummary(profile.id, now);
   return (
     <section aria-labelledby="dashboard-monthly-totals" className="space-y-2">
-      <h2 id="dashboard-monthly-totals" className="text-sm font-medium text-[#6B7AA8] dark:text-dashboard-text">
-        {summaryMonth.format(now)} totals
-      </h2>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+        <h2 id="dashboard-monthly-totals" className="text-sm font-medium text-[#6B7AA8] dark:text-dashboard-text max-lg:font-semibold max-lg:text-foreground">
+          {summaryMonth.format(now)} totals
+        </h2>
+        <span className="text-xs text-dashboard-text lg:hidden">vs. previous month</span>
+      </div>
+      <div className="report-totals grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryBox
           title="Total Events"
           stat={totals.events}
@@ -59,6 +62,7 @@ export async function SummaryTotal() {
 
         <SummaryBox
           title="Total Revenue"
+          featured
           stat={peso.format(totals.revenue)}
           change={changes.revenue}
           iconBg="bg-[#FFF0E0] dark:bg-amber-950"

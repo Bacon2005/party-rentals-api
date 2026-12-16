@@ -392,6 +392,35 @@ test("dashboard cards render actual guest totals and confirmed revenue with cent
   assert.doesNotMatch(recent, /Finished event|Another host event|Draft event/);
 });
 
+test("booking details and payment preview show the reference for the selected item", () => {
+  const React = require("react");
+  const { renderToStaticMarkup } = require("react-dom/server");
+  const { toBookings } = loadTs("app/(app)/bookings/toBookings.ts");
+  const { default: BookingDetails } = loadTs("app/(app)/bookings/BookingDetails.tsx", {
+    "next/image": () => null,
+    "@/components/assets/images/no-profile.jpg": "avatar.jpg",
+  });
+  const rows = [
+    { bookingType: "Ticket", paymentReference: "00018-AB", screenshotUrl: "/ticket.png" },
+    { bookingType: "Table", paymentReference: "00991-CD", screenshotUrl: "/table.png" },
+    { bookingType: "Free", paymentReference: null, screenshotUrl: null },
+  ].map((item) => ({ ...item, reservationId: "same", tableGuestCount: 1 }));
+
+  for (const [index, booking] of toBookings(rows).entries()) {
+    const html = renderToStaticMarkup(React.createElement(BookingDetails, { booking }));
+    const [details, preview] = html.split("<dialog");
+    const reference = rows[index].paymentReference ?? "Not provided";
+    for (const view of [details, preview]) {
+      assert.match(view, /Reference Number/);
+      assert.ok(view.includes(reference));
+      assert.doesNotMatch(view, /Payment Method/);
+    }
+    if (rows[index].screenshotUrl) {
+      assert.ok(preview.indexOf(reference) < preview.indexOf(rows[index].screenshotUrl));
+    }
+  }
+});
+
 test("dashboard links open the requested event and preselect its booking filter", async () => {
   const { renderToStaticMarkup } = require("react-dom/server");
   const firstId = "2d44c5b4-ee25-4cb1-90ad-418392eacf56";

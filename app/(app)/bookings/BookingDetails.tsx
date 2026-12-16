@@ -9,7 +9,7 @@ import {
   Ticket,
   Trash2,
   Users,
-  Wallet,
+  Hash,
   X,
 } from "lucide-react";
 import { useRef, type ReactNode } from "react";
@@ -47,6 +47,24 @@ function Row({
   );
 }
 
+function ReferenceNumber({ reference }: { reference: Booking["paymentReference"] }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 py-1.5">
+      <span className="flex items-center gap-2 text-slate-500">
+        <Hash size={14} aria-hidden="true" />
+        Reference Number
+      </span>
+      {reference ? (
+        <bdi className="min-w-0 select-all font-mono font-semibold text-dashboard wrap-anywhere">
+          {reference}
+        </bdi>
+      ) : (
+        <span className="text-slate-500">Not provided</span>
+      )}
+    </div>
+  );
+}
+
 export default function BookingDetails({
   booking: b,
   busy = false,
@@ -61,8 +79,8 @@ export default function BookingDetails({
   return (
     <>
       <aside className="rounded-xl bg-white p-5 shadow-lg border-border-color border ">
-        <div className="flex items-center justify-between ">
-          <h2 className="text-base font-bold text-slate-900">
+        <div className="detail-heading flex items-center justify-between">
+          <h2 className="text-base font-bold text-slate-900 max-lg:text-lg">
             Booking Details
           </h2>
           <button
@@ -103,8 +121,7 @@ export default function BookingDetails({
             </div>
             <p className="mt-1 text-[11px] leading-snug text-slate-500">
               {b.email}
-              <br />
-              {b.phone}
+              <span className={b.phone === "—" ? "max-lg:hidden" : ""}><br />{b.phone}</span>
             </p>
           </div>
         </div>
@@ -129,11 +146,9 @@ export default function BookingDetails({
           label="Booking Date"
           value={`${b.bookingDate} · ${b.bookingTime}`}
         />
-        <Row
-          icon={<Wallet size={ic} />}
-          label="Payment Method"
-          value={b.paymentMethod}
-        />
+        <div className="text-xs">
+          <ReferenceNumber reference={b.paymentReference} />
+        </div>
 
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="flex items-center gap-2 text-slate-500 ">
@@ -196,6 +211,9 @@ export default function BookingDetails({
           >
             {b.name}&apos;s Payment Screenshot
           </h2>
+          <div className="mb-4 rounded-lg bg-background px-3 py-1 text-sm">
+            <ReferenceNumber reference={b.paymentReference} />
+          </div>
           {b.screenshotUrl ? (
             <img
               src={b.screenshotUrl}

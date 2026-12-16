@@ -1,5 +1,5 @@
 // EventsTable.tsx
-import { MapPin } from "lucide-react";
+import { ChevronRight, MapPin } from "lucide-react";
 import type { Event } from "./types";
 import { EventStatusBadge } from "./Badges";
 import EventThumb from "./EventThumb";
@@ -62,14 +62,14 @@ export default function EventsTable({ events, selectedId, onSelect }: Props) {
                     <EventThumb
                       src={e.imageUrl}
                       alt={e.name}
-                      className="h-12 w-12 shrink-0 rounded-lg"
+                      className="event-poster h-12 w-12 shrink-0 rounded-lg"
                     />
                     <div className="min-w-0">
-                      <button type="button" className="cursor-pointer text-left text-sm font-semibold text-dashboard hover:text-primary"
+                      <button type="button" className="event-name cursor-pointer text-left text-sm font-semibold text-dashboard hover:text-primary"
                         onClick={(ev) => { ev.stopPropagation(); onSelect(e.id); }}>
                         {e.name}
                       </button>
-                      <div className="line-clamp-2 max-w-40 text-[11px] text-slate-500">
+                      <div className="max-w-40 text-[11px] text-slate-500 max-lg:hidden lg:line-clamp-2">
                         {e.description}
                       </div>
                     </div>
@@ -80,8 +80,8 @@ export default function EventsTable({ events, selectedId, onSelect }: Props) {
                 </td>
                 <td className={`${td} record-wide`}>
                   <div className="flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5" />
-                    {e.location}
+                    <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+                    {e.location || "TBA"}
                   </div>
                 </td>
                 <td data-label="Bookings" className={td}>{e.bookings}</td>
@@ -89,6 +89,7 @@ export default function EventsTable({ events, selectedId, onSelect }: Props) {
                 <td data-label="Revenue" className={td}>₱{e.revenue.toLocaleString()}</td>
                 <td className={`${td} record-status`}>
                   <EventStatusBadge status={e.status} />
+                  <ChevronRight className="ml-auto size-4 text-dashboard-text lg:hidden" aria-hidden="true" />
                 </td>
                 {/* <td className={td}>
                   <div className="flex items-center gap-2">

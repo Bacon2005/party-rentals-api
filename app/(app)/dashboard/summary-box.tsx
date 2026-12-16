@@ -3,6 +3,7 @@ import { ArrowUpRight, ArrowDownRight } from "lucide-react";
 
 type SummaryBoxProps = {
   title: string;
+  featured?: boolean;
   stat: number | string;
   /** Fractional change from the previous month, or null for a zero baseline. */
   change: number | null;
@@ -21,6 +22,7 @@ const percent = new Intl.NumberFormat("en-US", {
 
 export function SummaryBox({
   title,
+  featured,
   stat,
   change,
   iconBg,
@@ -37,26 +39,26 @@ export function SummaryBox({
         : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300";
 
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-4 rounded-xl border border-border-color bg-cards p-4">
+    <div data-featured={featured} className="report-stat flex min-w-0 flex-1 items-center gap-4 rounded-xl border border-border-color bg-cards p-4">
       <div
         className={`flex h-15 w-15 shrink-0 items-center justify-center rounded-xl ${iconBg} ${iconColor}`}
       >
         {children}
       </div>
 
-      <div className="min-w-0">
-        <h3 className="text-sm text-[#6B7AA8] dark:text-dashboard-text">{title}</h3>
-        <p className="wrap-anywhere text-2xl font-bold leading-tight text-foreground sm:text-3xl">
+      <div className="min-w-0 max-lg:contents">
+        <h3 className="report-label text-sm text-[#6B7AA8] dark:text-dashboard-text">{title}</h3>
+        <p className="report-value wrap-anywhere text-2xl font-bold leading-tight text-foreground sm:text-3xl">
           {stat}
         </p>
-        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+        <div className="report-change mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
           <span
             className={`flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-medium ${trendColor}`}
           >
             {direction !== 0 && <TrendIcon size={12} aria-hidden="true" />}
             {change === null ? "New" : percent.format(change)}
           </span>
-          <span className="text-[#6B7AA8] dark:text-dashboard-text">
+          <span className="text-[#6B7AA8] dark:text-dashboard-text max-lg:sr-only">
             {change === null ? "this month" : "vs. previous month"}
           </span>
         </div>

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import GroupName from "@/components/assets/images/Name.png";
 import { ThemePicker } from "@/components/theme-picker";
+import styles from "./sidebar.module.css";
 
 const links = [
   { href: "/dashboard", label: "Dashboard", icon: Home },
@@ -28,12 +29,27 @@ const links = [
 
 export function MobileMenu() {
   const menu = useRef<HTMLDialogElement>(null);
-  const close = () => menu.current?.close();
+
+  async function close() {
+    const dialog = menu.current;
+    if (!dialog?.open || dialog.hasAttribute("data-closing")) return;
+    dialog.setAttribute("data-closing", "");
+    // Keep the native modal and its backdrop in place until the exit finishes.
+    await Promise.allSettled(dialog.getAnimations().map((animation) => animation.finished));
+    if (dialog.hasAttribute("data-closing")) {
+      dialog.close();
+      dialog.removeAttribute("data-closing");
+    }
+  }
 
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 64rem)");
-    desktop.addEventListener("change", close);
-    return () => desktop.removeEventListener("change", close);
+    const reset = () => {
+      menu.current?.close();
+      menu.current?.removeAttribute("data-closing");
+    };
+    desktop.addEventListener("change", reset);
+    return () => desktop.removeEventListener("change", reset);
   }, []);
 
   return (
@@ -43,9 +59,11 @@ export function MobileMenu() {
         className="grid size-11 shrink-0 place-items-center rounded-lg text-foreground active:bg-cards lg:hidden">
         <Menu size={23} />
       </button>
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: backdrop clicks mirror native Escape via onCancel and the keyboard-accessible close button. */}
       <dialog ref={menu} aria-label="Main navigation"
-        className="m-0 h-dvh max-h-dvh w-72 max-w-[86vw] bg-sidebar-background p-0 backdrop:bg-black/50"
-        onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
+        className={`${styles.drawer} m-0 h-dvh max-h-dvh w-72 max-w-[86vw] bg-sidebar-background p-0`}
+        onCancel={(e) => { e.preventDefault(); void close(); }}
+        onClick={(e) => { if (e.target === e.currentTarget) void close(); }}>
         <Sidebar onDismiss={close} />
       </dialog>
     </>

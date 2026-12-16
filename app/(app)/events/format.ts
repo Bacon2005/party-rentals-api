@@ -13,6 +13,10 @@ const eventDateTime = new Intl.DateTimeFormat("en-US", {
 export const formatEventDateTime = (iso: string) =>
   eventDateTime.format(new Date(iso));
 
+// Browser and server Intl versions use different spacing around the range dash and AM/PM.
+export const formatEventRange = (start: string, end: string) =>
+  eventDateTime.formatRange(new Date(start), new Date(end)).replace(/\s+/g, " ");
+
 // ISO string -> "YYYY-MM-DDTHH:mm" in Manila time (for <input type="datetime-local">)
 export function toInputValue(iso: string) {
   const parts = new Intl.DateTimeFormat("en-CA", {

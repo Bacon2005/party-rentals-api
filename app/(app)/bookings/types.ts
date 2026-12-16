@@ -23,7 +23,7 @@ export interface Booking {
   bookingDate: string;
   bookingTime: string;
   status: BookingStatus;
-  paymentMethod: string;
+  paymentReference: string | null;
 }
 
 export interface BookingFilterState {

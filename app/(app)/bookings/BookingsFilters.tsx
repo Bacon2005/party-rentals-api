@@ -1,4 +1,5 @@
-import { Calendar, Plus, Search } from "lucide-react";
+import { useState } from "react";
+import { Calendar, Search, SlidersHorizontal } from "lucide-react";
 import type { BookingEvent, BookingFilterState } from "./types";
 
 interface Props {
@@ -46,10 +47,12 @@ export default function BookingFilters({
 }: Props) {
   const set = (patch: Partial<BookingFilterState>) =>
     onChange({ ...filters, ...patch });
+  const [expanded, setExpanded] = useState(!!filters.event);
+  const applied = Number(!!filters.event) + Number(!!filters.type);
 
   return (
-    <section className="rounded-xl p-3 sm:p-5 bg-cards border border-border-color">
-      <div className="hidden flex-wrap items-start justify-between gap-3 sm:flex">
+    <section className="lg:rounded-xl lg:p-5 lg:bg-cards lg:border lg:border-border-color">
+      <div className="hidden flex-wrap items-start justify-between gap-3 lg:flex">
         <div>
           <h1 className="text-3xl font-bold text-slate-900">Search Bookings</h1>
         </div>
@@ -61,43 +64,53 @@ export default function BookingFilters({
         </button> */}
       </div>
 
-      <div className="grid grid-cols-2 items-end gap-3 sm:mt-4 xl:grid-cols-[1.5fr_1fr_1fr_auto]">
-        <div className="relative col-span-2 min-w-0 xl:col-span-1">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 lg:mt-4 lg:grid-cols-2 lg:gap-3 xl:grid-cols-[1.5fr_1fr_1fr_auto]">
+        <div className="relative min-w-0 lg:col-span-2 xl:col-span-1">
           <Search
-            size={16}
+            size={18}
+            aria-hidden="true"
             className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
           />
           <input
             aria-label="Search bookings"
+            type="search"
             value={filters.search}
             onChange={(e) => set({ search: e.target.value })}
-            placeholder="Search bookings..."
-            className={`${field} w-full pl-9 `}
+            placeholder="Search guests or events"
+            className={`${field} host-search w-full pl-9`}
           />
         </div>
-        <Select
-          label="Event"
-          value={filters.event}
-          onChange={(event) => set({ event })}
-        >
-          <option value="">All Events</option>
-          {events.map((event) => (
-            <option key={event.id} value={event.id}>
-              {event.name}
-            </option>
-          ))}
-        </Select>
-        <Select
-          label="Booking Type"
-          value={filters.type}
-          onChange={(type) => set({ type })}
-        >
-          <option value="">All Types</option>
-          {types.map((t) => (
-            <option key={t}>{t}</option>
-          ))}
-        </Select>
-        <label className="col-span-2 flex flex-col gap-1 text-xs text-slate-500 dark:text-slate-400 xl:col-span-1">
+        <button type="button" aria-label={`Booking filters, ${applied} applied`} aria-expanded={expanded}
+          aria-controls="booking-selects" onClick={() => setExpanded(!expanded)}
+          className="flex min-w-11 items-center justify-center gap-1.5 rounded-xl border border-border-color bg-cards px-3 text-dashboard aria-expanded:border-primary aria-expanded:text-primary lg:hidden">
+          <SlidersHorizontal size={18} aria-hidden="true" />
+          {applied > 0 && <span className="text-sm font-bold text-primary">{applied}</span>}
+        </button>
+        <div id="booking-selects" className={`col-span-2 grid-cols-2 gap-2 lg:contents ${expanded ? "grid" : "hidden"}`}>
+          <Select
+            label="Event"
+            value={filters.event}
+            onChange={(event) => set({ event })}
+          >
+            <option value="">All Events</option>
+            {events.map((event) => (
+              <option key={event.id} value={event.id}>
+                {event.name}
+              </option>
+            ))}
+          </Select>
+          <Select
+            label="Booking Type"
+            value={filters.type}
+            onChange={(type) => set({ type })}
+          >
+            <option value="">All Types</option>
+            {types.map((t) => (
+              <option key={t}>{t}</option>
+            ))}
+          </Select>
+        </div>
+        <label className="col-span-2 hidden flex-col gap-1 text-xs text-slate-500 dark:text-slate-400 lg:flex xl:col-span-1">
           Date Range
           <button
             type="button"

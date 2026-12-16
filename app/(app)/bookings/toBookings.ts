@@ -64,7 +64,7 @@ export function toBookings(rows: Row[]): Booking[] {
       bookingDate: fmtDate(r.bookingDate),
       bookingTime: fmtTime(r.bookingDate),
       status: toStatus(r.status),
-      paymentMethod: "—",
+      paymentReference: r.paymentReference ?? null,
     };
   });
 }

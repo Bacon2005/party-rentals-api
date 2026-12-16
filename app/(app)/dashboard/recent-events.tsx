@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CalendarDays, MapPin } from "lucide-react";
 import { connection } from "next/server";
 import { verifyUser } from "@/lib/auth";
 import { getEventBookingTotals, getRecentActiveEvents } from "@/lib/dashboard";
@@ -66,8 +66,8 @@ export async function RecentEvents() {
   await connection();
   const events = await getRecentEvents();
   return (
-    <section className="w-full min-w-0 rounded-xl border border-border-color bg-cards p-3 sm:p-5">
-      <div className="mb-4 flex items-center justify-between">
+    <section className="record-list w-full min-w-0 rounded-xl border border-border-color bg-cards p-3 sm:p-5">
+      <div className="mb-1 flex items-center justify-between lg:mb-4">
         <h2 className="text-xl font-bold text-foreground">Recent Events</h2>
         <Link
           href="/events"
@@ -115,19 +115,24 @@ export async function RecentEvents() {
                       <img
                         src={event.imageUrl}
                         alt=""
-                        className="h-10 w-10 rounded-md object-cover"
+                        className="event-poster h-10 w-10 rounded-md object-cover"
                       />
                     ) : (
-                      <div className="h-10 w-10 shrink-0 rounded-md bg-[#C4C4C4] dark:bg-slate-700" />
+                      <div className="event-poster grid h-10 w-10 shrink-0 place-items-center rounded-md bg-[#C4C4C4] dark:bg-slate-700">
+                        <CalendarDays className="lg:hidden" aria-hidden="true" />
+                      </div>
                     )}
-                    <span className="font-semibold">{event.name}</span>
+                    <span className="event-name font-semibold">{event.name}</span>
                   </div>
                 </td>
                 <td className={`${td} record-wide text-dashboard-text`}>
                   <EventSchedule start={event.start} end={event.end} />
                 </td>
                 <td className={`${td} record-wide text-dashboard-text`}>
-                  {event.location}
+                  <span className="flex items-center gap-1.5">
+                    <MapPin className="size-3.5 shrink-0 lg:hidden" aria-hidden="true" />
+                    {event.location}
+                  </span>
                 </td>
                 <td data-label="Bookings" className={`${td} text-center`}>{event.bookings}</td>
                 <td data-label="Guests" className={`${td} text-center`}>{event.guests}</td>

@@ -5,6 +5,7 @@ import { Sidebar } from "@/components/sidebar";
 import { Header } from "@/components/header";
 import { connection } from "next/server";
 import "./records.css";
+import "./mobile.css";
 
 async function RequireUser() {
   await connection();

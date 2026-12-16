@@ -20,27 +20,24 @@ export default function EventsPage({
   const [selectedId, setSelectedId] = useState<string | undefined>(initialSelectedId ?? events[0]?.id);
   const [requested, setRequested] = useState(!!initialSelectedId);
 
-  const filtered = useMemo(() => {
-    // Filter events using the search text and the selected status.
-    // React recalculates this list when events or filters change.
+  const matching = useMemo(() => {
     const q = filters.search.toLowerCase();
     return events.filter(
-      (e) =>
-        (!q || `${e.name} ${e.location} ${e.id}`.toLowerCase().includes(q)) &&
-        (!filters.status || e.status === filters.status),
+      (e) => !q || `${e.name} ${e.location} ${e.id}`.toLowerCase().includes(q),
     );
-  }, [events, filters]);
+  }, [events, filters.search]);
+  const filtered = filters.status ? matching.filter((e) => e.status === filters.status) : matching;
 
   const selected = filtered.find((e) => e.id === selectedId);
 
   return (
     <div className="space-y-4">
-      <EventFilters filters={filters} onChange={setFilters} />
+      <EventFilters filters={filters} onChange={setFilters} matching={matching} />
 
       <div
         className={`grid items-start gap-4 ${selected ? "lg:grid-cols-[minmax(0,1fr)_300px]" : ""}`}
       >
-        <section className="min-w-0 rounded-xl bg-cards border border-border-color p-3 sm:p-5">
+        <section className="record-list min-w-0 rounded-xl bg-cards border border-border-color p-3 sm:p-5">
           <EventsTable
             events={filtered}
             selectedId={selectedId}
