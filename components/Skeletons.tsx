@@ -33,20 +33,43 @@ export function TopBarSkeleton() {
   );
 }
 
+function MobileTotalsSkeleton({ analytics = false }: { analytics?: boolean }) {
+  return (
+    <div aria-hidden="true" className="space-y-2 lg:hidden">
+      {!analytics && <div className={`${BAR} h-5 w-40`} />}
+      <div className="overflow-hidden rounded-2xl border border-border-color bg-cards">
+        <div className={`${PULSE} h-24 w-full`} />
+        <div className="flex justify-around py-4">
+          {(analytics ? [1, 2] : [1, 2, 3]).map((key) => (
+            <div key={key} className="grid justify-items-center gap-2">
+              <div className={`${BAR} h-3 w-16`} />
+              <div className={`${BAR} h-6 w-10`} />
+              {!analytics && <div className={`${BAR} h-4 w-12`} />}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function SummaryTotalSkeleton() {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {[0, 1, 2, 3].map((col) => (
-        <div key={col} className="flex min-w-0 gap-3">
-          <div className={`size-16 shrink-0 ${BAR}`} />
-          <div className="flex min-w-0 flex-1 flex-col gap-3">
-            <div className={`h-5 w-20 ${BAR}`} />
-            <div className={`h-5 w-10 ${BAR}`} />
-            <div className={`h-5 w-full max-w-48 ${BAR}`} />
+    <>
+      <MobileTotalsSkeleton />
+      <div className="hidden grid-cols-2 gap-4 lg:grid xl:grid-cols-4">
+        {[0, 1, 2, 3].map((col) => (
+          <div key={col} className="flex min-w-0 gap-3">
+            <div className={`size-16 shrink-0 ${BAR}`} />
+            <div className="flex min-w-0 flex-1 flex-col gap-3">
+              <div className={`h-5 w-20 ${BAR}`} />
+              <div className={`h-5 w-10 ${BAR}`} />
+              <div className={`h-5 w-full max-w-48 ${BAR}`} />
+            </div>
           </div>
-        </div>
-      ))}
-    </div>
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -272,7 +295,8 @@ export function BookingsSkeleton({
       aria-label="Loading bookings"
     >
       {/* Header + filters */}
-      <section className="rounded-2xl bg-white p-6">
+      <div className={`${BAR} h-11 w-full lg:hidden`} />
+      <section className="hidden rounded-2xl bg-white p-6 lg:block">
         <div className={`${BAR} h-8 w-40`} />
         <div className={`${BAR} mt-3 h-3.5 w-full max-w-72`} />
 
@@ -346,12 +370,17 @@ export function AnalyticsSkeleton() {
     <div role="status">
       <span className="sr-only">Loading analytics</span>
       <div aria-hidden="true" className="space-y-4">
-        <div className={`${loadingPanel} grid gap-4 sm:grid-cols-2`}>
+        <div className="grid grid-cols-2 gap-2 lg:hidden">
+          <FieldSkeleton />
+          <FieldSkeleton />
+        </div>
+        <MobileTotalsSkeleton analytics />
+        <div className={`${loadingPanel} hidden gap-4 lg:grid lg:grid-cols-2`}>
           <FieldSkeleton />
           <FieldSkeleton />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="hidden gap-4 lg:grid lg:grid-cols-2 xl:grid-cols-3">
           {[0, 1, 2].map((card) => (
             <div key={card} className={`${loadingPanel} flex items-center gap-4`}>
               <div className={`${PULSE} size-12 shrink-0 rounded-lg`} />
@@ -367,7 +396,7 @@ export function AnalyticsSkeleton() {
         <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <div className={loadingPanel}>
             <div className={`${BAR} mb-4 h-4 w-36 max-w-full`} />
-            <div className="flex h-72 items-end justify-around gap-2 border-b border-l border-border-color px-3 sm:gap-4">
+            <div className="flex h-48 items-end justify-around gap-2 border-b border-l border-border-color px-3 sm:h-72 sm:gap-4">
               {revenueBarHeights.map((height) => (
                 <div key={height} className={`${PULSE} ${height} max-w-10 flex-1 rounded-t-sm`} />
               ))}
@@ -485,12 +514,13 @@ export function EventsSkeleton() {
 export function VerificationStatusSkeleton() {
   return (
     <div
-      className="@container rounded-xl border border-border-color bg-cards p-4 sm:p-5"
+      className="@container rounded-xl border border-border-color bg-cards p-4 max-lg:h-[54px] lg:p-5"
       role="status"
       aria-busy="true"
       aria-label="Loading verification status"
     >
-      <div className="flex flex-wrap items-center gap-4">
+      <div className={`${BAR} h-5 w-32 lg:hidden`} />
+      <div className="hidden flex-wrap items-center gap-4 lg:flex">
         <div className={`${PULSE} size-14 rounded-2xl`} />
         <div className="min-w-0 flex-1 space-y-3">
           <div className={`${BAR} h-4 w-full max-w-64`} />

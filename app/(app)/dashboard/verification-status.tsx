@@ -1,4 +1,4 @@
-import { ExternalLink } from "lucide-react";
+import { ChevronRight, ExternalLink, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { IdentityBadge, IdentityIcon } from "@/components/identity";
@@ -11,12 +11,29 @@ export async function VerificationStatus() {
   const profile = await getProfile();
   if (!profile) return null;
   const guest = profile.tier === "verified_guest";
+  const verified = profile.identityStatus === "verified";
   return (
     <section
       aria-label="Account verification"
-      className={`${styles.surface} @container rounded-xl p-4 sm:p-5`}
+      className={`${styles.surface} @container rounded-xl p-4 sm:p-5 ${verified ? "max-lg:px-3 max-lg:py-1" : ""}`}
     >
-      <div className="flex flex-col gap-4 @[52rem]:flex-row @[52rem]:items-center @[52rem]:justify-between">
+      {verified && (
+        <div className="flex flex-wrap items-center justify-between gap-x-3 text-sm lg:hidden">
+          <Link href={guest ? "/become-host" : "/verify-identity"}
+            aria-label={guest ? "Become a Host" : "View ID Verification"}
+            className="flex items-center gap-2 font-semibold capitalize">
+            <ShieldCheck size={20} className="text-primary" aria-hidden="true" />
+            {guest ? "Become a Host" : profile.tier.replaceAll("_", " ")}
+            <ChevronRight size={15} className="text-dashboard-text" aria-hidden="true" />
+          </Link>
+          {profile.isAdmin && (
+            <Link href="/admin/verifications" className="flex items-center font-semibold text-primary">
+              Review IDs
+            </Link>
+          )}
+        </div>
+      )}
+      <div className={`flex flex-col gap-4 @[52rem]:flex-row @[52rem]:items-center @[52rem]:justify-between ${verified ? "max-lg:hidden" : ""}`}>
         <div className="flex items-center gap-4 max-sm:items-start">
           <IdentityIcon status={profile.identityStatus} />
           <div className="space-y-1.5 text-sm text-[var(--muted)]">

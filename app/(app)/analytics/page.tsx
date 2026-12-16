@@ -29,7 +29,7 @@ async function AnalyticsContent({ searchParams }: Props) {
     <div className="space-y-4">
       <AnalyticsFilters filters={filters} options={options} />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="report-totals report-pair grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard
           icon={<Ticket className="h-5 w-5" />}
           label="Total Bookings"
@@ -45,22 +45,24 @@ async function AnalyticsContent({ searchParams }: Props) {
         <StatCard
           icon={<Wallet className="h-5 w-5" />}
           label="Total Revenue"
-          value={`₱${stats.revenue.toLocaleString()}`}
+          featured
+          value={stats.revenue.toLocaleString("en-PH", { style: "currency", currency: "PHP" })}
           change={stats.change.revenue}
         />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <section className="rounded-xl bg-cards border border-border-color p-5">
-          <h2 className="mb-4 text-base font-semibold text-slate-900">
+        <section className="min-w-0 rounded-xl bg-cards border border-border-color p-4 lg:p-5">
+          <h2 className="mb-4 text-base font-semibold text-slate-900 max-lg:text-lg max-lg:font-bold">
             Revenue Overview
           </h2>
           <RevenueChart data={data.series} />
         </section>
-        <section className="rounded-xl bg-cards border border-border-color p-5">
-          <h2 className="mb-4 text-base font-semibold text-slate-900">
-            Bookings by Reservation Type
+        <section className="min-w-0 rounded-xl bg-cards border border-border-color p-4 lg:p-5">
+          <h2 className="mb-4 text-base font-semibold text-slate-900 max-lg:text-lg max-lg:font-bold">
+            Bookings by <span className="hidden lg:inline">Reservation </span>Type
           </h2>
+          {filters.type && <p className="-mt-3 mb-4 text-sm text-dashboard-text lg:hidden">Includes all reservation types</p>}
           <TypeDonut data={data.byType} />
         </section>
       </div>

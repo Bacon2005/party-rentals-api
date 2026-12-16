@@ -26,7 +26,7 @@ export default function EventDetails({ event, onClose }: Props) {
   const canEdit = event.status === "Upcoming";
   return (
     <aside className="rounded-xl bg-cards border border-border-color p-5">
-      <div className="flex items-start justify-between">
+      <div className="detail-heading flex items-start justify-between">
         <h2 className="text-xl font-bold text-slate-900">Event Details</h2>
         <button
           type="button"
@@ -59,7 +59,7 @@ export default function EventDetails({ event, onClose }: Props) {
           <EventSchedule start={event.startTime} end={event.endTime} />
         </li>
         <li className="flex items-center gap-2.5">
-          <MapPin className="h-4 w-4" />
+          <MapPin className="size-4 shrink-0" />
           {event.location}
         </li>
       </ul>
@@ -67,7 +67,7 @@ export default function EventDetails({ event, onClose }: Props) {
       <hr className="my-4 border-border-color" />
 
       <h4 className="text-sm font-semibold text-slate-900">Event Statistics</h4>
-      <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
+      <dl className="mt-3 grid grid-cols-3 gap-2 text-center max-lg:grid-cols-[1fr_1fr_minmax(max-content,1.45fr)]">
         {[
           ["Bookings", event.bookings],
           ["Guests", event.guests],
@@ -94,17 +94,18 @@ export default function EventDetails({ event, onClose }: Props) {
         <a
           href={`/api/events/${event.id}/guests?format=xlsx`}
           download
+          aria-label="Download Excel"
           className="flex items-center justify-center gap-2 rounded-lg border border-violet-200 dark:border-violet-800 px-2 py-2.5 text-xs font-medium text-violet-700 dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-950"
         >
           <Download className="h-4 w-4" aria-hidden="true" />
-          Download Excel
+          <span><span className="max-[370px]:hidden">Download </span>Excel</span>
         </a>
       </div>
       <button
         type="button"
         onClick={() => setEditing(true)}
         disabled={!canEdit}
-        className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+        className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-medium text-white enabled:hover:bg-violet-700 disabled:cursor-not-allowed disabled:bg-background disabled:text-dashboard-text"
       >
         <SquarePen className="h-4 w-4" />
         Edit Event

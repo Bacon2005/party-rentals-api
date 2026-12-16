@@ -59,9 +59,9 @@ export default function BookingsGuestsChart() {
   return (
     <section className="w-full min-w-0 rounded-xl border border-border-color bg-cards p-3 sm:p-5">
       {/* Header */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-4 bg-cards">
-        <h2 className="text-xl font-bold text-foreground">
-          Bookings &amp; Guests Trend
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 bg-cards lg:mb-5 lg:gap-4">
+        <h2 className="text-lg font-bold text-foreground max-[375px]:text-base lg:text-xl">
+          Bookings &amp; Guests<span className="hidden lg:inline"> Trend</span>
         </h2>
 
         <select
@@ -69,17 +69,29 @@ export default function BookingsGuestsChart() {
           onChange={(event) =>
             setRange(Number(event.target.value) as AnalyticsRange)
           }
-          className="rounded-lg border border-border-color bg-background px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary"
+          className="hidden rounded-lg border border-border-color bg-background px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary lg:block"
           aria-label="Select chart date range"
         >
           <option value={12}>Last 12 Months</option>
           <option value={6}>Last 6 Months</option>
           <option value={3}>Last 3 Months</option>
         </select>
+        <div role="group" aria-label="Select chart date range" className="ml-auto flex gap-1 lg:hidden">
+          {([3, 6, 12] as const).map((months) => (
+            <button key={months} type="button" aria-pressed={range === months}
+              aria-label={`Last ${months} months`}
+              className="group min-w-11 text-sm font-semibold text-dashboard-text"
+              onClick={() => setRange(months)}>
+              <span className="block rounded-lg py-1.5 group-aria-pressed:bg-active group-aria-pressed:text-white">
+                {months}M
+              </span>
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Loading, error, empty, or chart */}
-      <div className="h-60 w-full sm:h-70">
+      <div className="h-52 w-full sm:h-70">
         {isLoading ? (
           <div className="flex h-full items-center justify-center">
             <p className="text-sm text-foreground/60">Loading analytics...</p>
@@ -114,6 +126,7 @@ export default function BookingsGuestsChart() {
 
               <XAxis
                 dataKey="month"
+                interval="equidistantPreserveStart"
                 tick={{ fill: "var(--dashboard-text)", fontSize: 12 }}
                 axisLine={false}
                 tickLine={false}

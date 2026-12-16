@@ -1,5 +1,5 @@
 // EventThumb.tsx
-import Image from "next/image";
+import { CalendarDays } from "lucide-react";
 
 interface Props {
   src: string | null;
@@ -17,6 +17,8 @@ export default function EventThumb({ src, alt, className = "" }: Props) {
       className={`${className} object-cover`}
     />
   ) : (
-    <div className={`${className} bg-slate-300`} aria-hidden />
+    <div className={`${className} grid place-items-center bg-slate-300`} aria-hidden="true">
+      <CalendarDays className="text-primary lg:hidden" />
+    </div>
   );
 }
